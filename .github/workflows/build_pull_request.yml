@@ -5,9 +5,11 @@ on:
   push:
     branches:
       - dev
+      - video-spoof-additions
   pull_request:
     branches:
       - dev
+      - video-spoof-additions
 
 jobs:
   release:
