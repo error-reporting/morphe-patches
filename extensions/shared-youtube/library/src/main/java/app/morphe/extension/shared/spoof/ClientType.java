@@ -513,7 +513,54 @@ public enum ClientType {
             VISIONOS_1_06.requirePoToken,
             VISIONOS_1_06.requireSABR,
             "visionOS 1.06 AV1"
-    );
+    ),
+	/**
+     * Video not playable: Paid, Movie, Private, Age-restricted.
+     * AV1 codec available.
+     */
+    TV_SIMPLY_NO_AUTH(
+            TV_SIMPLY.id,
+            TV_SIMPLY.clientName,
+            TV_SABR.deviceMake,
+            TV_SABR.deviceModel,
+            TV_SABR.osName,
+            TV_SABR.osVersion,
+            TV_SIMPLY.clientVersion,
+            TV_SABR.clientPlatform,
+            TV_SABR.userAgent,
+            false,
+            // This client requires a PoToken for logout.
+            TV_SIMPLY.requireLogin,
+            TV_SABR.supportsMultiAudioTracks,
+            TV_SABR.supportsVRImmersiveMode,
+            TV_SABR.requireJS,
+            TV_SIMPLY.requirePoToken,
+            TV_SIMPLY.requireSABR,
+            "TV Simply No auth"
+    ),
+    /**
+     * Video not playable: Paid, Movie, Private, Age-restricted, Live stream.
+     * VP9 and AV1 codec not available.
+     */
+    IOS_PRODUCER(
+            92,
+            "IOS_PRODUCER",
+            "Apple",
+            "iPhone16,2",
+            "iPhone",
+            "18.3.2.22D82",
+            "0.152.945",
+            null,
+            "com.google.ios.youtubeproducer/0.152.945 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X; en_US)",
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            "ios producer"
+        );
 
     /**
      * YouTube
