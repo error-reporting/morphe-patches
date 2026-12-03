@@ -145,7 +145,7 @@
         <item>Android VR Experimental</item>
         <item>Mobile Web</item>
         <item>TV</item>
-        <item>TV Simply</item>
+        <item>TV Simply No Auth</item>
         <item>visionOS</item>
         <item>visionOS Experimental</item>
     </string-array>
@@ -157,7 +157,7 @@
         <item>ANDROID_VR_EXPERIMENTAL</item>
         <item>MWEB</item>
         <item>TV_SABR</item>
-        <item>TV_SIMPLY</item>
+        <item>TV_SIMPLY_NO_AUTH</item>
         <item>VISIONOS_1_02</item>
         <item>VISIONOS_1_06</item>
     </string-array>
