@@ -30,7 +30,7 @@ public class SpoofAppVersionPatch {
      */
     public static String getShortsAppVersionOverride(String version) {
         return DISABLE_BOLD_ICONS
-                ? "20.30.40" // Oldest version that supports new Shorts overlay endpoint response.
+                ? "20.31.42" // Oldest version that supports new Shorts overlay endpoint response.
                 : version;
     }
 }
