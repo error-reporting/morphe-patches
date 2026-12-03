@@ -443,7 +443,7 @@ Pausing crossfade to watch a music video can leave some videos black. Pausing cr
     <string name="morphe_music_navigation_bar_glass_size_title">Glass navigation bar size and style</string>
     <string name="morphe_music_navigation_bar_glass_size_summary">Adjust the height, the width, the button spacing, the opacity and the rim brightness of the glass navigation bar, with a preview. Buttons that do not fit in the width of the screen are hidden</string>
     <string name="morphe_music_navigation_bar_glass_blur_title">Glass blur</string>
-    <string name="morphe_music_navigation_bar_glass_blur_summary">How much the page behind the glass navigation bar is blurred (Android 14 and later). At 0 the page shows through sharp, and before Android 14 the page is covered</string>
+    <string name="morphe_music_navigation_bar_glass_blur_summary">How much the page behind the glass navigation bar is blurred (Android 12 and later). At 0 the page shows through sharp, and before Android 12 the page is covered</string>
     <string name="morphe_music_navigation_bar_glass_light_title">Light glass</string>
     <string name="morphe_music_navigation_bar_glass_light_summary">Tints the glass navigation bar white instead of dark, for a lighter and clearer glass</string>
     <string name="morphe_music_navigation_bar_glass_album_tint_title">Album art tint</string>
@@ -456,7 +456,7 @@ Pausing crossfade to watch a music video can leave some videos black. Pausing cr
     <string name="morphe_music_miniplayer_glass_style_title">Glass miniplayer style</string>
     <string name="morphe_music_miniplayer_glass_style_summary">Adjust the corner radius, the artwork padding, the rim brightness and the opacity of the glass miniplayer, with a preview</string>
     <string name="morphe_music_miniplayer_glass_artwork_padding_title">Artwork padding</string>
-    <string name="morphe_music_miniplayer_glass_blur_summary">How much the page behind the glass miniplayer is blurred (Android 14 and later). At 0 the page shows through sharp, and before Android 14 the page is covered</string>
+    <string name="morphe_music_miniplayer_glass_blur_summary">How much the page behind the glass miniplayer is blurred (Android 12 and later). At 0 the page shows through sharp, and before Android 12 the page is covered</string>
     <string name="morphe_music_miniplayer_glass_light_summary">Tints the glass miniplayer white instead of dark, for a lighter and clearer glass</string>
     <string name="morphe_music_miniplayer_glass_album_tint_summary">Tints the glass miniplayer with the color of the album art of the song that plays</string>
     <string name="morphe_music_miniplayer_glass_spinning_artwork_title">Spinning artwork</string>
@@ -829,7 +829,7 @@ Required cookies: SID, HSID, SSID, SAPISID, __Secure-3PAPISID, __Secure-1PAPISID
     <string name="morphe_music_lyrics_word_cloud_proper_nouns_summary">Names left out of the local word cloud. Tap to edit</string>
     <string name="morphe_music_lyrics_word_cloud_proper_nouns_label">Proper nouns (comma, space or line separated)</string>
     <string name="morphe_music_lyrics_cover_style_params_title">Cover Style Parameters</string>
-    <string name="morphe_music_lyrics_cover_style_params_summary">All cover presets' parameters in one JSON. Tap to edit</string>
+    <string name="morphe_music_lyrics_cover_style_params_summary">All cover preset parameters in one JSON. Tap to edit</string>
     <string name="morphe_music_lyrics_cover_style_params_label">Parameters JSON</string>
     <string name="morphe_music_lyrics_share_story_loading">Building story…</string>
     <string name="morphe_music_lyrics_share_story_failed">Could not build the story</string>
@@ -1134,10 +1134,10 @@ To keep it working during background playback, set the battery usage of YouTube 
     <string name="morphe_music_lyrics_word_smooth_sweep_title">Animate synced words smoothly</string>
     <string name="morphe_music_lyrics_word_smooth_sweep_summary">Highlights each word with a soft sweep, glow, and slight lift as it is sung. Turn off to save battery or for a sharp fill on slower devices</string>
 
-    <!-- misc.spotify.openSpotifyLinksPatch -->
+    <!-- misc.musiclinks.openMusicLinksPatch -->
     <!-- Name of the share target in the system share sheet. -->
-    <string name="morphe_music_open_spotify_links_share_label">Play on YouTube Music</string>
-    <string name="morphe_music_open_spotify_links_searching">Searching YouTube Music</string>
-    <string name="morphe_music_open_spotify_links_not_found">Not found on YouTube Music</string>
-    <string name="morphe_music_open_spotify_links_no_link">No Spotify link found</string>
+    <string name="morphe_music_open_music_links_share_label">Play on YouTube Music</string>
+    <string name="morphe_music_open_music_links_searching">Searching YouTube Music</string>
+    <string name="morphe_music_open_music_links_not_found">Not found on YouTube Music</string>
+    <string name="morphe_music_open_music_links_no_link">No Spotify, Apple Music or Deezer link found</string>
 </resources>
