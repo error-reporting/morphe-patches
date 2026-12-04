@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  */
+
 package app.morphe.extension.reddit.settings;
 
 import static java.lang.Boolean.FALSE;
@@ -14,10 +15,10 @@ import static app.morphe.extension.shared.settings.Setting.parentNot;
 import static app.morphe.extension.shared.settings.Setting.parentsAll;
 import static app.morphe.extension.shared.settings.Setting.parentsAny;
 
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.List;
-
-import org.json.JSONObject;
 
 import app.morphe.extension.reddit.patches.AutoModeratorCommentsPatch.AutoModeratorComments;
 import app.morphe.extension.reddit.patches.CollapseAllCommentsPatch.CollapseAllScope;
@@ -33,6 +34,7 @@ import app.morphe.extension.reddit.patches.PermanentNsfwPatch;
 import app.morphe.extension.reddit.patches.PostSidePanelPatch.FeedDim;
 import app.morphe.extension.reddit.patches.PostSidePanelPatch.PanelWidth;
 import app.morphe.extension.reddit.patches.PrivateBrowsingModePatch.PrivateBrowsingMode;
+import app.morphe.extension.reddit.patches.QuickButtonsPatch.QuickButton;
 import app.morphe.extension.reddit.patches.SanitizeSharingLinksPatch.CustomShareLinkDomainAvailability;
 import app.morphe.extension.reddit.patches.SanitizeSharingLinksPatch.ShareLinkDomain;
 import app.morphe.extension.reddit.patches.ShowViewCountPatch.ViewCount;
@@ -105,6 +107,11 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_COMMUNITIES_SHELF = new BooleanSetting("morphe_hide_communities_shelf", FALSE, true);
     public static final BooleanSetting HIDE_COMMUNITY_HIGHLIGHTS = new BooleanSetting("morphe_hide_community_highlights", FALSE, true);
     public static final BooleanSetting HIDE_COMMUNITY_MENU_BADGE = new BooleanSetting("morphe_hide_community_menu_badge", FALSE, true);
+    public static final BooleanSetting HIDE_FEED_POST_HEADER = new BooleanSetting("morphe_hide_feed_post_header", FALSE, true);
+    public static final BooleanSetting HIDE_FEED_POST_MOD_BADGE = new BooleanSetting("morphe_hide_feed_post_mod_badge", FALSE, true);
+    public static final BooleanSetting HIDE_FEED_POST_SUBREDDIT_ICON = new BooleanSetting("morphe_hide_feed_post_subreddit_icon", FALSE, true);
+    public static final BooleanSetting HIDE_FEED_POST_USER_AVATAR = new BooleanSetting("morphe_hide_feed_post_user_avatar", FALSE, true);
+    public static final BooleanSetting HIDE_FEED_POST_USERNAME = new BooleanSetting("morphe_hide_feed_post_username", FALSE, true);
     public static final BooleanSetting HIDE_FOLLOWING_TAB = new BooleanSetting("morphe_hide_following_tab", FALSE, true, parentNot(DISABLE_MODERN_HOME));
     public static final BooleanSetting HIDE_FOR_YOU_TAB = new BooleanSetting("morphe_hide_for_you_tab", FALSE, true, parentNot(DISABLE_MODERN_HOME));
     public static final BooleanSetting HIDE_INTERACTIVE_POSTS = new BooleanSetting("morphe_hide_interactive_posts", FALSE, true);
@@ -253,7 +260,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_POST_SHARE_COUNT = new BooleanSetting("morphe_hide_post_share_count", FALSE, true);
     public static final BooleanSetting HIDE_POST_VOTE_BUTTONS = new BooleanSetting("morphe_hide_post_vote_buttons", FALSE, true);
     public static final BooleanSetting HIDE_POST_VOTE_COUNT = new BooleanSetting("morphe_hide_post_vote_count", FALSE, true);
-    public static final BooleanSetting REPOST_BUTTON_DOWNLOAD = new BooleanSetting("morphe_repost_button_download", FALSE);
+    public static final EnumSetting<QuickButton> QUICK_BUTTON_1 = new EnumSetting<>("morphe_quick_button_1", QuickButton.REPOST, true);
+    public static final EnumSetting<QuickButton> QUICK_BUTTON_2 = new EnumSetting<>("morphe_quick_button_2", QuickButton.SHARE, true);
 
     // Sidebar
     public static final BooleanSetting CUSTOM_FEEDS_SIDEBAR_ROW = new BooleanSetting("morphe_custom_feeds_sidebar_row", FALSE, true);
@@ -275,6 +283,7 @@ public class Settings extends BaseSettings {
     private static final BooleanSetting DEPRECATED_HIDE_GAMES_BUTTON = new BooleanSetting("morphe_hide_games_button", FALSE, true);
     private static final BooleanSetting DEPRECATED_HIDE_RECOMMENDED_COMMUNITIES_SHELF = new BooleanSetting("morphe_hide_recommended_communities_shelf", FALSE, true);
     private static final BooleanSetting DEPRECATED_HIDE_TRENDING_TODAY_SHELF = new BooleanSetting("morphe_hide_trending_today_shelf", FALSE, true);
+    private static final BooleanSetting DEPRECATED_REPOST_BUTTON_DOWNLOAD = new BooleanSetting("morphe_repost_button_download", FALSE, true);
     private static final BooleanSetting DEPRECATED_SANITIZE_URL_QUERY = new BooleanSetting("morphe_sanitize_url_query", TRUE);
     private static final BooleanSetting DEPRECATED_SHOW_VIEW_COUNT = new BooleanSetting("morphe_show_view_count", FALSE, true);
 
@@ -302,6 +311,10 @@ public class Settings extends BaseSettings {
         if (DEPRECATED_SHOW_VIEW_COUNT.get()) {
             VIEW_COUNT.save(ViewCount.SHOW);
             DEPRECATED_SHOW_VIEW_COUNT.resetToDefault();
+        }
+        if (DEPRECATED_REPOST_BUTTON_DOWNLOAD.get()) {
+            QUICK_BUTTON_1.save(QuickButton.DOWNLOAD);
+            DEPRECATED_REPOST_BUTTON_DOWNLOAD.resetToDefault();
         }
 
         // Hide button switches were replaced by the navigation bar editor.
