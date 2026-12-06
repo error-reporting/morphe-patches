@@ -29,6 +29,7 @@ import android.view.WindowInsetsController;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.reddit.screen.dialog.ModalBackdropView;
@@ -43,6 +44,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.ui.Dim;
+import app.morphe.extension.shared.ui.ViewDirection;
 
 @SuppressWarnings("unused")
 public final class PostSidePanelPatch {
@@ -149,10 +151,15 @@ public final class PostSidePanelPatch {
             ResourceUtils.getIdIdentifier("tag_on_apply_window_listener");
 
     /**
-     * Post screens and how each is presented. Reddit asks a screen for its presentation
+     * Screens of this patch and how each is presented. Reddit asks a screen for its presentation
      * many times, so the first answer is kept for the lifetime of the screen.
      */
     private static final Map<Object, Presentation> screenPresentations = new WeakHashMap<>();
+
+    /**
+     * Views of the screens shown in a panel or bottom sheet, and their presentation.
+     */
+    private static final Map<View, Presentation> panelViews = new WeakHashMap<>();
 
     /**
      * Profile screens opened from the top bar profile button.
@@ -255,22 +262,64 @@ public final class PostSidePanelPatch {
     }
 
     /**
+     * @return Presentation of a panel or bottom sheet that is still shown, or full screen if none is.
+     */
+    private static Presentation getShownPanelPresentation() {
+        synchronized (panelViews) {
+            // The views of closed screens can remain until they are garbage collected.
+            for (Map.Entry<View, Presentation> entry : panelViews.entrySet()) {
+                if (entry.getKey().isAttachedToWindow()) {
+                    return entry.getValue();
+                }
+            }
+        }
+        return Presentation.FULL_SCREEN;
+    }
+
+    /**
+     * Injection point.
+     *
+     * @return If the comment editor is shown in a panel or a bottom sheet, because a post or
+     *         profile is shown in one. Otherwise, the editor opens behind it.
+     */
+    public static boolean useComposerPanel(Object composerScreen) {
+        try {
+            if (!Settings.POST_SIDE_PANEL.get() && !Settings.POST_BOTTOM_SHEET.get()) {
+                return false;
+            }
+
+            synchronized (screenPresentations) {
+                Presentation presentation = screenPresentations.get(composerScreen);
+                if (presentation == null) {
+                    presentation = getShownPanelPresentation();
+                    screenPresentations.put(composerScreen, presentation);
+                }
+                return presentation != Presentation.FULL_SCREEN;
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "useComposerPanel failure", ex);
+            return false;
+        }
+    }
+
+    /**
      * Injection point.
      *
      * @return If the screen is pushed as the main screen. False while the profile panel is shown,
      *         so the screen opens on top of it.
      */
     public static boolean pushAsMainScreen(boolean main) {
+        if (!main) return false;
         try {
             WeakReference<View> panelViewRef = profilePanelView;
-            if (!main || panelViewRef == null) {
-                return main;
+            if (panelViewRef == null) {
+                return true;
             }
             View panelView = panelViewRef.get();
             return panelView == null || !panelView.isAttachedToWindow();
         } catch (Exception ex) {
             Logger.printException(() -> "pushAsMainScreen failure", ex);
-            return main;
+            return true;
         }
     }
 
@@ -292,6 +341,10 @@ public final class PostSidePanelPatch {
             Presentation presentation = getStoredPresentation(screen);
             if (presentation == null || presentation == Presentation.FULL_SCREEN) {
                 return;
+            }
+
+            synchronized (panelViews) {
+                panelViews.put(screenView, presentation);
             }
 
             if (isOpenedFromProfileButton(screen)) {
@@ -336,7 +389,7 @@ public final class PostSidePanelPatch {
                     final int radius = Dim.dp16;
                     final int width = view.getWidth();
                     final int height = view.getHeight();
-                    if (view.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
+                    if (ViewDirection.isRightToLeft(view)) {
                         outline.setRoundRect(-radius, 0, width, height, radius);
                     } else {
                         outline.setRoundRect(0, 0, width + radius, height, radius);
@@ -356,7 +409,7 @@ public final class PostSidePanelPatch {
             if (startMargin > 0) {
                 // The animation starts when the view is attached.
                 final int panelWidth = windowWidth - startMargin;
-                panel.setTranslationX(Utils.isRightToLeftLocale() ? -panelWidth : panelWidth);
+                panel.setTranslationX(ViewDirection.isRightToLeft(panel) ? -panelWidth : panelWidth);
                 panel.animate()
                         .translationX(0)
                         .setDuration(SLIDE_IN_DURATION_MS)
@@ -425,7 +478,7 @@ public final class PostSidePanelPatch {
                         final float dx = event.getRawX() - downRawX[0];
                         final int windowWidth = backdrop.getWidth();
                         final int panelWidth = clampDraggedWidth(windowWidth, Math.round(
-                                downPanelWidth[0] + (Utils.isRightToLeftLocale() ? dx : -dx)));
+                                downPanelWidth[0] + (ViewDirection.isRightToLeft(backdrop) ? dx : -dx)));
                         draggedFraction[0] = panelWidth / (float) getFeedWidth(windowWidth);
                         panelParams.setMarginStart(windowWidth - panelWidth);
                         panel.setLayoutParams(panelParams);
@@ -506,14 +559,14 @@ public final class PostSidePanelPatch {
         Window window = activity != null ? activity.getWindow() : null;
         if (window != null) {
             final boolean lightStatusBar = isLightStatusBar(window);
-            // The feed stays attached behind the sheet, so it does not restore the icon colour that the post changed.
+            // The feed stays attached behind the sheet, so it does not restore the icon color that the post changed.
             root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
                 @Override
-                public void onViewAttachedToWindow(View v) {
+                public void onViewAttachedToWindow(@NonNull View v) {
                 }
 
                 @Override
-                public void onViewDetachedFromWindow(View v) {
+                public void onViewDetachedFromWindow(@NonNull View v) {
                     v.removeOnAttachStateChangeListener(this);
                     setLightStatusBar(window, lightStatusBar);
                 }
@@ -527,13 +580,13 @@ public final class PostSidePanelPatch {
         } else {
             root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
                 @Override
-                public void onViewAttachedToWindow(View v) {
+                public void onViewAttachedToWindow(@NonNull View v) {
                     v.removeOnAttachStateChangeListener(this);
                     applyBottomSheetTopGap(v, sheet, topGap);
                 }
 
                 @Override
-                public void onViewDetachedFromWindow(View v) {
+                public void onViewDetachedFromWindow(@NonNull View v) {
                 }
             });
         }
@@ -596,6 +649,8 @@ public final class PostSidePanelPatch {
         });
     }
 
+    // Below Android 11 the system window inset is the only way to read the status bar height.
+    @SuppressWarnings("deprecation")
     private static void applyBottomSheetTopGap(View root, View sheet, int topGap) {
         WindowInsets insets = root.getRootWindowInsets();
         int top = 0;

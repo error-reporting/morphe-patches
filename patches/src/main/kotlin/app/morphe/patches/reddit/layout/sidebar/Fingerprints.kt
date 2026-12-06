@@ -413,3 +413,24 @@ internal object SectionIncludedFingerprint : Fingerprint(
     returnType = "Z",
     parameters = listOf()
 )
+
+/**
+ * Bind method that sets the title of a row of [CtaItemUiModelToStringFingerprint].
+ * This is the adapter bind method, or the view holder bind method with 2026.40.0 and lower.
+ */
+internal object CtaItemBindTitleFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(
+        // Title resource id.
+        fieldAccess(
+            opcode = Opcode.IGET,
+            reference = { CtaItemUiModelToStringFingerprint.instructionMatches.last().fieldReference }
+        ),
+        methodCall(
+            definingClass = "Landroid/widget/TextView;",
+            name = "setText",
+            parameters = listOf("I"),
+            location = MatchAfterWithin(5)
+        )
+    )
+)

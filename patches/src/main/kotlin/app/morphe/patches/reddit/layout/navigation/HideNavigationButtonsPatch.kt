@@ -24,6 +24,7 @@ import app.morphe.patcher.util.returnEarly
 import app.morphe.patches.reddit.layout.autoscroll.ScreenAttachFingerprint
 import app.morphe.patches.reddit.layout.autoscroll.ScreenDetachFingerprint
 import app.morphe.patches.reddit.layout.sidebar.ScreenGetActivityFingerprint
+import app.morphe.patches.reddit.misc.compose.ModifierCompanionFingerprint
 import app.morphe.patches.reddit.misc.compose.composePatch
 import app.morphe.patches.reddit.misc.settings.settingsPatch
 import app.morphe.patches.reddit.misc.version.is_2026_25_0_or_greater
@@ -67,6 +68,8 @@ private const val EXTENSION_SEARCH_TAB_FACTORY_INTERFACE =
 
 private const val EXTENSION_SHORTCUTS_CLASS =
     "Lapp/morphe/extension/reddit/patches/NavigationShortcuts;"
+
+private const val DEEP_LINK_ACTIVITY_CLASS = "Lcom/reddit/frontpage/RedditDeepLinkActivity;"
 
 private const val EXTENSION_SHORTCUT_HIGHLIGHT_CLASS =
     "Lapp/morphe/extension/reddit/patches/NavigationShortcutHighlight;"
@@ -242,7 +245,8 @@ val hideNavigationButtonsPatch = patch(
                     """
                 )
 
-                // Builds the signed-in user's profile screen, or returns null while signed out.
+                // Builds the signed-in user's profile screen opened at the destination named by the parameter,
+                // or returns null while signed out.
                 addPatchInterface(
                     EXTENSION_NAVIGATION_SCREEN_INTERFACE,
                     "patch_createProfileScreen",
@@ -257,7 +261,8 @@ val hideNavigationButtonsPatch = patch(
                         move-result-object v0
                         if-eqz v0, :signed_out
                         new-instance v1, Lcom/reddit/profile/ui/screens/detail/ProfileDetailsScreen;
-                        sget-object v2, Lcom/reddit/profile/navigation/UserProfileDestination;->POSTS:Lcom/reddit/profile/navigation/UserProfileDestination;
+                        invoke-static { p1 }, Lcom/reddit/profile/navigation/UserProfileDestination;->valueOf(Ljava/lang/String;)Lcom/reddit/profile/navigation/UserProfileDestination;
+                        move-result-object v2
                         const/4 v3, 0x0
                         invoke-direct { $profileScreenArguments }, $profileScreenConstructor
                         return-object v1
@@ -266,6 +271,27 @@ val hideNavigationButtonsPatch = patch(
                         return-object v0
                     """
                 )
+
+                // Runs the long click handler of the Profile tab, which opens the account switcher.
+                BottomNavProfileLongClickFingerprint.let { longClick ->
+                    val longClickCase = longClick.method.getInstruction<NarrowLiteralInstruction>(
+                        longClick.instructionMatches[1].index
+                    ).narrowLiteral
+                    val longClickConstructor = longClick.instructionMatches[2].methodReference
+                    val longClickType = longClickConstructor.definingClass
+
+                    addPatchInterface(
+                        EXTENSION_NAVIGATION_SCREEN_INTERFACE,
+                        "patch_longClickProfileTab",
+                        """
+                            new-instance v0, $longClickType
+                            const v1, $longClickCase
+                            invoke-direct { v0, v1, p0, p1 }, $longClickConstructor
+                            invoke-virtual { v0 }, $longClickType->invoke()Ljava/lang/Object;
+                            return-void
+                        """
+                    )
+                }
 
                 // Pushes a screen over the current tab using Reddit's navigator.
                 addPatchInterface(
@@ -300,7 +326,7 @@ val hideNavigationButtonsPatch = patch(
                 val rememberMethod = it.instructionMatches[6].methodReference
 
                 mutableClassDefBy(sessionModeField.definingClass).apply {
-                    // Builds the avatar icon the You tab shows while signed in, in its unselected state.
+                    // Builds the avatar icon the 'You' tab shows while signed in, in its unselected state.
                     addPatchInterface(
                         EXTENSION_AVATAR_ICON_FACTORY_INTERFACE,
                         "patch_createAvatarIcon",
@@ -339,6 +365,11 @@ val hideNavigationButtonsPatch = patch(
                 val buttonMatch = it.instructionMatches.last()
                 val buttonMethod = buttonMatch.methodReference
                 val buttonParameters = buttonMethod.parameterTypes
+                // Any style of the class with the Brand style, from which the extension finds the Brand style.
+                val brandStyleClass = BrandButtonStyleToStringFingerprint.originalClassDef
+                val brandClassStyleField = brandStyleClass.staticFields.first { field ->
+                    field.type == brandStyleClass.type
+                }
 
                 // Draws an icon-only Brand style XSmall button, like the app's own top bar buttons.
                 // 0xc30, 0x6 and 0x19f4 are the Compose changed and default flags for the arguments passed here.
@@ -364,7 +395,8 @@ val hideNavigationButtonsPatch = patch(
                         const/4 v8, 0x0
                         const/4 v9, 0x0
                         sget-object v10, $plainStyleField
-                        invoke-static { v10 }, $EXTENSION_PROFILE_BUTTON_CLASS->getBrandStyle(Ljava/lang/Object;)Ljava/lang/Object;
+                        sget-object v11, $brandClassStyleField
+                        invoke-static { v10, v11 }, $EXTENSION_PROFILE_BUTTON_CLASS->getBrandStyle(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
                         move-result-object v10
                         check-cast v10, ${buttonParameters[9]}
                         sget-object v11, Lcom/reddit/ui/compose/ds/ButtonSize;->XSmall:Lcom/reddit/ui/compose/ds/ButtonSize;
@@ -394,6 +426,54 @@ val hideNavigationButtonsPatch = patch(
                             move-object/from16 t1, v$composerRegister
                             invoke-static { t0, t1 }, $drawProfileButtonMethod
                         """
+                    )
+                }
+            }
+
+            // Gives the profile button the long click of the Profile tab.
+            ButtonClickableFingerprint.let {
+                val clickableMatch = it.instructionMatches.first()
+                val clickableMethod = clickableMatch.methodReference
+                val combinedClickableMethod = CombinedClickableFingerprint.method
+
+                // Same parameters as the clickable modifier. Uses the combined clickable modifier
+                // with the long click the extension returns for the click, if any.
+                val patchClickableMethod = it.classDef.addMethod(
+                    name = "patch_clickable",
+                    accessFlags = listOf(AccessFlags.PRIVATE, AccessFlags.STATIC),
+                    parameters = clickableMethod.parameterTypes.map { type -> type.toString() },
+                    returnType = clickableMethod.returnType,
+                    smali = """
+                        invoke-static/range { p6 .. p6 }, $EXTENSION_PROFILE_BUTTON_CLASS->getLongClick(Lkotlin/jvm/functions/Function0;)Lkotlin/jvm/functions/Function0;
+                        move-result-object v7
+                        if-eqz v7, :clickable
+                        move-object/from16 v0, p0
+                        move-object/from16 v1, p1
+                        move-object/from16 v2, p2
+                        move/from16 v3, p3
+                        move-object/from16 v4, p4
+                        move-object/from16 v5, p5
+                        const/4 v6, 0x0
+                        move-object/from16 v8, p6
+                        const/4 v9, 0x0
+                        invoke-static/range { v0 .. v9 }, $combinedClickableMethod
+                        move-result-object v0
+                        return-object v0
+                        :clickable
+                        invoke-static/range { p0 .. p6 }, $clickableMethod
+                        move-result-object v0
+                        return-object v0
+                    """
+                )
+
+                it.method.apply {
+                    val clickableInstruction = getInstruction<RegisterRangeInstruction>(clickableMatch.index)
+                    val startRegister = clickableInstruction.startRegister
+                    val endRegister = startRegister + clickableInstruction.registerCount - 1
+
+                    replaceInstruction(
+                        clickableMatch.index,
+                        "invoke-static/range { v$startRegister .. v$endRegister }, $patchClickableMethod"
                     )
                 }
             }
@@ -563,7 +643,21 @@ val hideNavigationButtonsPatch = patch(
             // The Custom feed button offers the custom feeds the app loaded.
             CustomFeedShortcutIncludedFingerprint.method.returnEarly(true)
 
-            // Select the Favorite and Custom feed buttons while their page is shown.
+            // Shortcut links open in the current MainActivity instead of a new one.
+            mutableClassDefBy(DEEP_LINK_ACTIVITY_CLASS).apply {
+                addMethod(
+                    name = "startActivity",
+                    accessFlags = listOf(AccessFlags.PUBLIC),
+                    parameters = listOf("Landroid/content/Intent;"),
+                    smali = """
+                        invoke-static { p0, p1 }, $EXTENSION_SHORTCUTS_CLASS->onDeepLinkStartActivity(Landroid/app/Activity;Landroid/content/Intent;)V
+                        invoke-super { p0, p1 }, $superclass->startActivity(Landroid/content/Intent;)V
+                        return-void
+                    """
+                )
+            }
+
+            // Select the shortcut buttons while their page is shown.
             ScreenAttachFingerprint.method.addInstruction(
                 0,
                 "invoke-static/range { p0 .. p1 }, " +
@@ -599,18 +693,20 @@ val hideNavigationButtonsPatch = patch(
             }
 
             SubredditToolbarFingerprint.let {
-                val testTagMatch = it.instructionMatches[1]
                 val iconButtonMatch = it.instructionMatches[2]
                 val iconButtonMethod = iconButtonMatch.methodReference
                 val iconType = iconButtonMethod.parameterTypes[0].toString()
+                val modifierCompanionField = ModifierCompanionFingerprint.instructionMatches[0].fieldReference
 
                 // Draws the Create button with the same composable as the Search button.
                 // 0x1400000014 is the packed 20x20 dp size the app uses for top bar icons.
                 // 0x180000 are the changed flags the app passes for the Search button.
+                // The Search button tags the empty Modifier. Use it directly, as the app can reuse
+                // the register of the Search button modifier for other values.
                 val drawCreateButtonMethod = it.classDef.addMethod(
                     name = "patch_drawCreateButton",
                     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
-                    parameters = listOf("Ljava/lang/Object;", testTagMatch.methodReference.returnType, iconButtonMethod.parameterTypes[8].toString(), "Z"),
+                    parameters = listOf("Ljava/lang/Object;", iconButtonMethod.parameterTypes[8].toString(), "Z"),
                     smali = """
                         invoke-static { }, $EXTENSION_SUBREDDIT_CREATE_BUTTON_CLASS->isEnabled()Z
                         move-result v0
@@ -626,12 +722,12 @@ val hideNavigationButtonsPatch = patch(
                         invoke-static/range { p0 .. p0 }, $EXTENSION_SUBREDDIT_CREATE_BUTTON_CLASS->getDescription(Ljava/lang/Object;)Ljava/lang/String;
                         move-result-object v2
                         move-object v3, v2
-                        move/from16 v4, p3
+                        move/from16 v4, p2
                         invoke-static/range { p0 .. p0 }, $EXTENSION_SUBREDDIT_CREATE_BUTTON_CLASS->getClick(Ljava/lang/Object;)Lkotlin/jvm/functions/Function0;
                         move-result-object v5
-                        move-object/from16 v6, p1
+                        sget-object v6, $modifierCompanionField
                         const/4 v7, 0x0
-                        move-object/from16 v8, p2
+                        move-object/from16 v8, p1
                         const/high16 v9, 0x180000
                         invoke-static/range { v0 .. v9 }, $iconButtonMethod
                         :disabled
@@ -641,8 +737,6 @@ val hideNavigationButtonsPatch = patch(
 
                 it.method.apply {
                     val insertIndex = iconButtonMatch.index + 1
-                    // Modifier before the test tag of the Search button is applied.
-                    val modifierRegister = testTagMatch.instruction.registersUsed[0]
                     val expandedRegister = iconButtonMatch.instruction.registersUsed[4]
                     val composerRegister = iconButtonMatch.instruction.registersUsed[8]
 
@@ -650,10 +744,9 @@ val hideNavigationButtonsPatch = patch(
                         insertIndex,
                         """
                             move-object/from16 t0, p0
-                            move-object/from16 t1, v$modifierRegister
-                            move-object/from16 t2, v$composerRegister
-                            move/from16 t3, v$expandedRegister
-                            invoke-static { t0, t1, t2, t3 }, $drawCreateButtonMethod
+                            move-object/from16 t1, v$composerRegister
+                            move/from16 t2, v$expandedRegister
+                            invoke-static { t0, t1, t2 }, $drawCreateButtonMethod
                         """
                     )
                 }
@@ -667,4 +760,3 @@ val hideNavigationButtonsPatch = patch(
         setExtensionIsPatchIncluded(EXTENSION_CLASS)
     }
 }
-
