@@ -15,7 +15,6 @@ import static app.morphe.extension.shared.patches.AppCheckPatch.IS_YOUTUBE_MUSIC
 import android.os.Build;
 import android.webkit.WebSettings;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.util.Locale;
@@ -574,7 +573,6 @@ public enum ClientType {
      * App package name.
      * Field is empty if not applicable.
      */
-    @NonNull
     private final String packageName;
 
     /**
@@ -606,7 +604,6 @@ public enum ClientType {
      * Android SDK version, equivalent to {@code Build.VERSION.SDK} (System property: ro.build.version.sdk)
      * Field is empty if not applicable.
      */
-    @NonNull
     public final String androidSdkVersion;
 
     /**
@@ -645,7 +642,7 @@ public enum ClientType {
     public final boolean supportsMultiAudioTracks;
 
     /**
-     * If the client supports 360° VR immersive mode.
+     * If the client supports 360-degree VR immersive mode.
      */
     public final boolean supportsVRImmersiveMode;
 
@@ -753,13 +750,13 @@ public enum ClientType {
      */
     ClientType(int id,
                String clientName,
-               @NonNull String packageName,
+               String packageName,
                String deviceMake,
                String deviceModel,
                String osName,
                String osVersion,
-               @NonNull String androidSdkVersion,
-               @NonNull String buildId,
+               String androidSdkVersion,
+               String buildId,
                String clientVersion,
                String clientPlatform,
                boolean canLogin,
