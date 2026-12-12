@@ -416,6 +416,25 @@ public enum ClientType {
             MWEB.requireSABR,
             "Web"
     ),
+	WEB_LIVE(
+            102,
+            "WEB_LIVE_APPS",
+            "",
+            "",
+            "Windows NT",
+            "10",
+            "1.20261205.00.00",
+            "DESKTOP",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+            MWEB.canLogin,
+            MWEB.requireLogin,
+            MWEB.supportsMultiAudioTracks,
+            true,
+            MWEB.requireJS,
+            true,
+            false,
+            "Web Live"
+    ),
     /**
      * Video not playable: Kids, Paid, Movie, Private, Age-restricted.
      * AV1 codec available.
