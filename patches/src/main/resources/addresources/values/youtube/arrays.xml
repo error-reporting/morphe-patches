@@ -980,6 +980,8 @@
         <item>@string/morphe_change_start_page_entry_news</item>
         <item>@string/morphe_change_start_page_entry_notifications</item>
         <item>@string/morphe_change_start_page_entry_playlists</item>
+        <item>@string/morphe_change_start_page_entry_premium_member_hub</item>
+        <item>@string/morphe_change_start_page_entry_purchases</item>
         <item>@string/morphe_change_start_page_entry_search</item>
         <item>@string/morphe_change_start_page_entry_shopping</item>
         <item>@string/morphe_shorts_title</item>
@@ -988,6 +990,7 @@
         <item>@string/morphe_change_start_page_entry_virtual_reality</item>
         <item>@string/morphe_watch_later</item>
         <item>@string/morphe_change_start_page_entry_your_clips</item>
+        <item>@string/morphe_change_start_page_entry_your_videos</item>
     </string-array>
     <string-array name="morphe_change_start_page_entry_values">
         <item>DEFAULT</item>
@@ -1005,6 +1008,8 @@
         <item>NEWS</item>
         <item>NOTIFICATIONS</item>
         <item>PLAYLISTS</item>
+        <item>PREMIUM_MEMBER_HUB</item>
+        <item>PURCHASES</item>
         <item>SEARCH</item>
         <item>SHOPPING</item>
         <item>SHORTS</item>
@@ -1013,6 +1018,7 @@
         <item>VIRTUAL_REALITY</item>
         <item>WATCH_LATER</item>
         <item>YOUR_CLIPS</item>
+        <item>YOUR_VIDEOS</item>
     </string-array>
 
     <!-- layout.searchbar.wideSearchbarPatch -->
