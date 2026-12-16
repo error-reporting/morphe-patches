@@ -389,6 +389,12 @@ message VideoActionBarItemContent {
     optional bytes accountLinkButton = 492031756;
     optional bytes clipButton = 490025863;
     optional bytes menuHeader = 15469; // Item of the overflow menu that is not a button.
+    // Button of the action bar of a Short of older app versions, such as 20.26, in an item of its own.
+    ReelActionBarItem reelActionBarItem = 1987;
+}
+
+message ReelActionBarItem {
+    VideoActionBarItemContent button = 1;
 }
 
 message VideoActionBarDownloadButton {
@@ -692,6 +698,9 @@ message InnertubeCommand {
     AddToPlaylistEndpoint addToPlaylistEndpoint = 69487224;
     // Subscribes to a channel (wrapped inside signInEndpoint.nextEndpoint when loaded signed out).
     optional bytes subscribeEndpoint = 68997349;
+    // Extension-owned mark of the live ring that opens the live video, never a YouTube field.
+    // The native copies of the command keep it, so the tap is recognized with any renderer.
+    bool openChannelOfLiveAvatar = 500000008;
 }
 
 message WatchEndpoint {
