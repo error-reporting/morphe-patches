@@ -57,7 +57,7 @@ import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.patches.ElementHostsPatch;
 import app.morphe.extension.shared.theme.ThemeUtils;
-import app.morphe.extension.youtube.patches.FeedCardLayoutPatch;
+import app.morphe.extension.shared.ui.TranslucentDrawable;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.NavigationBar;
 import app.morphe.extension.youtube.shared.PlayerType;
@@ -147,6 +147,8 @@ public final class PageAmbientColors {
     private static final Handler handler = new Handler(Looper.getMainLooper());
     private static final Map<Object, Page> fragmentPages = new WeakHashMap<>();
     private static final Map<Object, WeakReference<View>> fragmentViews = new WeakHashMap<>();
+    /** The channel id of a channel page, which its about page has too. */
+    private static final Map<Object, String> fragmentChannelIds = new WeakHashMap<>();
     private static final Map<View, PageLight> lights = new WeakHashMap<>();
 
     /**
@@ -434,6 +436,9 @@ public final class PageAmbientColors {
     /** The colors of the page shown last, which a new page starts with. */
     private static boolean hasSeedColors;
     private static int seedPrimary, seedAccent;
+    /** The channel whose header the seed colors are of, or null. */
+    @Nullable
+    private static String seedChannelId;
 
     /** The colors of the feed shown last, which the search pages glow with. */
     private static boolean hasFeedColors;
@@ -549,7 +554,9 @@ public final class PageAmbientColors {
             View view = viewOf(fragment);
             if (view != null && view.getVisibility() != View.VISIBLE) return;
         }
-        showPage(fragment, pageOf(browseId));
+        Page page = pageOf(browseId);
+        if (page == Page.CHANNEL) fragmentChannelIds.put(fragment, browseId);
+        showPage(fragment, page);
     }
 
     /**
@@ -672,6 +679,7 @@ public final class PageAmbientColors {
                 lights.put(view, light);
             }
             light.fragmentRef = new WeakReference<>(fragment);
+            light.channelId = fragmentChannelIds.get(fragment);
             light.setPage(page);
         } catch (Exception ex) {
             Logger.printException(() -> "apply failure", ex);
@@ -752,7 +760,7 @@ public final class PageAmbientColors {
      * Injection point, from the Litho color hook of the Ambient mode patch.
      * <p>
      * Litho draws backgrounds such as those of the Shorts shelf, the bar of the channels of the
-     * subscriptions feed and the cards of the feed card layout itself, and not as the
+     * subscriptions feed and the feed cards, and not as the
      * background of a view. Those of the page color are transparent in a glowing page.
      *
      * @return The color to draw the drawable with.
@@ -762,12 +770,7 @@ public final class PageAmbientColors {
         try {
             // The page color, a darker one, and a slightly raised one, which is drawn as a
             // translucent fill, as the Enhanced ambient mode does on the watch page.
-            // The cards of the feed card layout have the page color with the light theme,
-            // and they stay opaque instead, otherwise they blend into the page.
-            final int seeThrough = seeThroughColor(color);
-            final int replacement = seeThrough == 0 && FeedCardLayoutPatch.cardBackgrounds.containsKey(drawable)
-                    ? color
-                    : seeThrough;
+            final int replacement = seeThroughColor(color);
             if (Looper.myLooper() != Looper.getMainLooper()) {
                 if (replacement != color) {
                     final Drawable pending = drawable;
@@ -907,19 +910,19 @@ public final class PageAmbientColors {
             }
             View view = ElementHostsPatch.getBackgroundView(unit);
             if (view == null || Looper.myLooper() != Looper.getMainLooper()) return color;
-            // The cards with the light theme stay opaque, as with Litho.
-            if (replacement == 0 && FeedCardLayoutPatch.isInRenderNextCard(view)) {
-                keepRenderNextColor(unit);
-                return color;
-            }
 
             PageLight light = shownLight();
             View root = light == null ? null : light.rootRef.get();
             final boolean inPage = root != null
                     && (isInside(view, root) || (isDrawn(view) && isInsideOtherPage(view, root)));
             if (!inPage) {
-                // Another background of the view can already show the glow.
-                renderNextViews.putIfAbsent(view, Boolean.FALSE);
+                // The view is drawn again once it is in the glowing page, also if it showed the glow before, as
+                // a card of the feed that is drawn again while the watch page covers the feed. Its other
+                // backgrounds that still show the glow are drawn again with their own color.
+                if (Boolean.TRUE.equals(renderNextViews.put(view, Boolean.FALSE))) {
+                    clearRenderNextView(view);
+                    handler.post(() -> ElementHostsPatch.invalidateWithLayers(view));
+                }
                 keepRenderNextColor(unit);
                 return color;
             }
@@ -1355,6 +1358,14 @@ public final class PageAmbientColors {
         /** When the page was last set, for the first samples of a channel. */
         private long pageSetTime;
         private boolean sampledColors;
+        @Nullable
+        String channelId;
+        /**
+         * The page starts with the colors of the header of its own channel, as the about page of a
+         * channel opened from it, or the channel shown again after it. A page without the header
+         * keeps them, and does not take the colors of its text, as the links of the about page.
+         */
+        private boolean keepsChannelColors;
 
         private final Paint verticalPaint = new Paint(Paint.DITHER_FLAG);
         private final Paint cornerPaint = new Paint(Paint.DITHER_FLAG);
@@ -1463,6 +1474,8 @@ public final class PageAmbientColors {
             this.page = page;
             pageSetTime = SystemClock.uptimeMillis();
             sampledColors = false;
+            keepsChannelColors = page == Page.CHANNEL && hasColors && channelId != null
+                    && channelId.equals(seedChannelId) && Color.alpha(toPrimary) != 0;
             // The banner of a channel shown before is not where the banner of this one is.
             bannerTop = -1;
             avatarTop = -1;
@@ -1492,7 +1505,7 @@ public final class PageAmbientColors {
                 }
                 if (page == Page.CHANNEL) {
                     handler.postAtTime(() -> {
-                        if (!sampledColors && isCurrent()) fadeOut();
+                        if (!sampledColors && !keepsChannelColors && isCurrent()) fadeOut();
                     }, firstSamplesToken, now + CHANNEL_NO_COLORS_MS);
                 }
             } else {
@@ -1836,7 +1849,7 @@ public final class PageAmbientColors {
             restoreRenderNextViews();
         }
 
-        private final class StatusBarCover extends Drawable {
+        private final class StatusBarCover extends TranslucentDrawable {
             @Override
             public void draw(@NonNull Canvas canvas) {
                 View root = rootRef.get();
@@ -1850,20 +1863,6 @@ public final class PageAmbientColors {
                 canvas.restore();
                 root.getLocationInWindow(location);
                 drawGlow(canvas, bounds, location[0], location[1], false);
-            }
-
-            @Override
-            public void setAlpha(int alpha) {
-            }
-
-            @Override
-            public void setColorFilter(@Nullable ColorFilter colorFilter) {
-            }
-
-            @Deprecated
-            @Override
-            public int getOpacity() {
-                return PixelFormat.TRANSLUCENT;
             }
         }
 
@@ -2186,6 +2185,7 @@ public final class PageAmbientColors {
                     } else if (!avatarRect.isEmpty()) {
                         rect.set(avatarRect);
                     } else {
+                        if (keepsChannelColors) return;
                         rect.bottom = Math.min(rect.bottom, rect.top + Math.round(pageWidth * 0.5f));
                         ignoredForeground = ThemeUtils.getAppForegroundColor();
                     }
@@ -2322,6 +2322,7 @@ public final class PageAmbientColors {
             hasSeedColors = true;
             seedPrimary = toPrimary;
             seedAccent = toAccent;
+            seedChannelId = page == Page.CHANNEL && (sampledColors || keepsChannelColors) ? channelId : null;
             if (page == Page.FEED) {
                 hasFeedColors = true;
                 feedPrimary = toPrimary;
@@ -2466,8 +2467,7 @@ public final class PageAmbientColors {
     /**
      * An image as wide as the page and much less high, below a thumbnail of the same row.
      * Litho mounts only what the list shows, so the thumbnail of a row that starts above the top
-     * of the list is not there. The converted cards have no blurred image of the thumbnail, only
-     * the avatar glow behind the metadata.
+     * of the list is not there.
      */
     private static int thumbnailBlurKind(ImageView view, View root) {
         final int width = view.getWidth();
@@ -2478,9 +2478,7 @@ public final class PageAmbientColors {
         }
         View row = view;
         View list;
-        boolean inCard = false;
         while (true) {
-            if (FeedCardLayoutPatch.isCardLabel(row.getContentDescription())) inCard = true;
             list = parentOf(row);
             if (list == null || list == root) return BLUR_NONE;
             if (list instanceof RecyclerView) break;
@@ -2496,7 +2494,7 @@ public final class PageAmbientColors {
         if (thumbnail == null) {
             ViewGroup group = (ViewGroup) list;
             if (row.getTop() >= (group.getClipToPadding() ? group.getPaddingTop() : 0)) return BLUR_NONE;
-            return inCard ? BLUR_BEHIND_METADATA : BLUR_UNKNOWN;
+            return BLUR_UNKNOWN;
         }
         thumbnail.getLocationInWindow(location);
         return top - (location[1] + thumbnail.getHeight()) <= THUMBNAIL_BLUR_GAP
@@ -2527,7 +2525,7 @@ public final class PageAmbientColors {
      * of an image below the thumbnail and takes it away towards the bottom, and takes away all
      * of an image behind the metadata.
      */
-    private static final class ThumbnailBlurFade extends Drawable {
+    private static final class ThumbnailBlurFade extends TranslucentDrawable {
         private final WeakReference<View> viewRef;
         private final Paint paint = new Paint();
         private int kind;
@@ -2573,20 +2571,6 @@ public final class PageAmbientColors {
                         new float[]{0f, BLUR_FADE_START, 1f}, Shader.TileMode.CLAMP));
             }
             canvas.drawRect(bounds, paint);
-        }
-
-        @Override
-        public void setAlpha(int alpha) {
-        }
-
-        @Override
-        public void setColorFilter(@Nullable ColorFilter colorFilter) {
-        }
-
-        @Deprecated
-        @Override
-        public int getOpacity() {
-            return PixelFormat.TRANSLUCENT;
         }
     }
 
