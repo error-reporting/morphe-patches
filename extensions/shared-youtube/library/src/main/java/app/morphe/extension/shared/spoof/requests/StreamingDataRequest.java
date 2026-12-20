@@ -749,7 +749,7 @@ public class StreamingDataRequest {
             }
             // The desktop website sends the formats of the visitor of the page that made the streaming session,
             // so the formats of this request are the same as the formats of the stream.
-            if (clientType == ClientType.WEB) {
+            if (clientType == ClientType.WEB || clientType == ClientType.WEB_LIVE) {
                 String pageVisitorData = WebsiteSession.getVisitorData(videoId);
                 if (pageVisitorData != null) {
                     visitorId = pageVisitorData;
