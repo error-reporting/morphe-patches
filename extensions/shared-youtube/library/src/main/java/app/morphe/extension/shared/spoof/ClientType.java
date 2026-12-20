@@ -435,6 +435,25 @@ public enum ClientType {
             false,
             "Web Live"
     ),
+    VISIONOS_1_02(
+            101,
+            "VISIONOS",
+            "Apple",
+            "RealityDevice14,1",
+            "visionOS",
+            "26.6.1",
+            "1.02",
+            null,
+            "com.google.visionosyoutube/1.02 (RealityDevice14,1; U; CPU visionOS 26_6_1 like Mac OS X; en_US) gzip",
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            "visionOS 1.02"
+    ),
      /**
      * Video not playable: Paid, Movie, Private, Age-restricted.
      * AV1 codec available.
