@@ -421,17 +421,17 @@ public enum ClientType {
             "WEB_LIVE_APPS",
             "",
             "",
-            "Windows NT",
-            "10",
+            "X11",
+            "",
             "1.20261205.00.00",
             "DESKTOP",
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+            String.format(Locale.ENGLISH, ClientType.DESKTOP_USER_AGENT_FORMAT, ClientType.DEFAULT_CHROME_MAJOR_VERSION),
             MWEB.canLogin,
             MWEB.requireLogin,
             MWEB.supportsMultiAudioTracks,
             true,
             MWEB.requireJS,
-            true,
+            MWEB.requirePoToken,
             false,
             "Web Live"
     ),
@@ -577,7 +577,7 @@ public enum ClientType {
             false,
             false,
             false,
-            "ios producer"
+            "Ios Producer"
         );
 
     /**
@@ -746,7 +746,7 @@ public enum ClientType {
             webViewChromeMajorVersion = version;
         }
         return String.format(Locale.ENGLISH,
-                this == WEB ? DESKTOP_USER_AGENT_FORMAT : WEB_USER_AGENT_FORMAT, version);
+                this == WEB || this == WEB_LIVE ? DESKTOP_USER_AGENT_FORMAT : WEB_USER_AGENT_FORMAT, version);
     }
 
     /**
@@ -754,14 +754,14 @@ public enum ClientType {
      * (see {@link WebsiteSignIn}), and its PoTokens are made by the website (see {@link WebsiteSession}).
      */
     public boolean isWebClient() {
-        return this == MWEB || this == WEB;
+        return this == MWEB || this == WEB || this == WEB_LIVE;
     }
 
     /**
      * The origin of the website of a web client: the mobile website, or the desktop website for {@code WEB}.
      */
     public String getWebsiteOrigin() {
-        return this == WEB ? DESKTOP_WEBSITE_ORIGIN : WebsiteSignIn.MOBILE_ORIGIN;
+        return this == WEB || this == WEB_LIVE ? DESKTOP_WEBSITE_ORIGIN : WebsiteSignIn.MOBILE_ORIGIN;
     }
 
     /**
