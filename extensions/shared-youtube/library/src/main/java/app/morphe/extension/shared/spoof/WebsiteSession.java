@@ -301,9 +301,6 @@ public final class WebsiteSession {
     private static final String ROTATE_COOKIES_PAGE = "<html><body><iframe style=\"display:none\""
             + " src=\"https://accounts.youtube.com/RotateCookiesPage?origin=" + ClientType.WEB.getWebsiteOrigin()
             + "&yt_pid=" + ClientType.WEB.id + "\"></iframe></body></html>";
-    private static final String LIVE_ROTATE_COOKIES_PAGE = "<html><body><iframe style=\"display:none\""
-            + " src=\"https://accounts.youtube.com/RotateCookiesPage?origin=" + ClientType.WEB_LIVE.getWebsiteOrigin()
-            + "&yt_pid=" + ClientType.WEB_LIVE.id + "\"></iframe></body></html>";
     /**
      * Cookies of the web sign in that the frame of {@link #ROTATE_COOKIES_PAGE} renews.
      */
@@ -1399,12 +1396,8 @@ public final class WebsiteSession {
                 String cookiesBefore = getRotatedCookies();
                 Logger.printDebug(() -> "Rotating the cookies of the web sign in, cookies present: "
                         + getRotatedCookieNames());
-                if (ClientType == ClientType.WEB_LIVE) {
-                webView.loadDataWithBaseURL(ClientType.WEB_LIVE.getWebsiteOrigin() + "/", LIVE_ROTATE_COOKIES_PAGE, "text/html", "utf-8", null);
-                } else {
                     webView.loadDataWithBaseURL(ClientType.WEB.getWebsiteOrigin() + "/", ROTATE_COOKIES_PAGE, "text/html", "utf-8", null);
-                }
-                mainHandler.postDelayed(new Runnable() {
+                    mainHandler.postDelayed(new Runnable() {
                     @Override
                     public void run() {
                         if (cookieRotationViewRef == null || cookieRotationViewRef.get() != webView) {
