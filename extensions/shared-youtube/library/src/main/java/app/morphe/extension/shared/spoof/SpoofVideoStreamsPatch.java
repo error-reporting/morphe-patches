@@ -93,7 +93,7 @@ public class SpoofVideoStreamsPatch {
 
     private static volatile Locale localeOverride = AppLanguage.DEFAULT.getLocale();
 
-    private static volatile ClientType preferredClient = ClientType.VISIONOS_1_02;
+    private static volatile ClientType preferredClient = ClientType.TV_SABR;
 
     private static final String INNERTUBE_PATH = "/youtubei/";
 
@@ -719,7 +719,8 @@ public class SpoofVideoStreamsPatch {
             // Only the bodies of these clients are rewritten, so only they are read.
             final boolean clientIsReplaced = ClientType.TV_SABR.clientName.equals(urlClient)
                     || ClientType.MWEB.clientName.equals(urlClient)
-                    || ClientType.WEB.clientName.equals(urlClient);
+                    || ClientType.WEB.clientName.equals(urlClient)
+                    || ClientType.WEB_LIVE.clientName.equals(urlClient);
             if (body != null && clientIsReplaced) {
                 byte[] message = null;
                 try {
