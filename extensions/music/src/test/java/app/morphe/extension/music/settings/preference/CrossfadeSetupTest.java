@@ -60,8 +60,7 @@ public class CrossfadeSetupTest {
 
     @Test
     public void clientsWithSabrNeverCrossfade() {
-        for (String client : new String[]{"ANDROID_MUSIC_REEL", "ANDROID_VR_SABR", "ANDROID_VR_EXPERIMENTAL",
-                "MWEB", "TV_SABR"}) {
+        for (String client : new String[]{"ANDROID_MUSIC_REEL", "ANDROID_VR_SABR", "ANDROID_VR_EXPERIMENTAL", "MWEB", "TV_SABR"}) {
             assertFalse(client, canCrossfade(client, false));
             assertFalse(client + " signed in to Android VR", canCrossfade(client, true));
         }
@@ -76,7 +75,7 @@ public class CrossfadeSetupTest {
 
     @Test
     public void clientsWithoutSabrOrAndroidVrSignInCrossfade() {
-        for (String client : new String[]{"ANDROID_MUSIC_NO_SDK", "TV_SIMPLY_NO_AUTH", "VISIONOS_1_02", "VISIONOS_1_06"}) {
+        for (String client : new String[]{"ANDROID_MUSIC_NO_SDK", "TV_SIMPLY_NO_AUTH", "VISIONOS_1_02"}) {
             assertTrue(client, canCrossfade(client, false));
         }
     }
