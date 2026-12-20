@@ -67,7 +67,7 @@ import java.util.regex.Pattern;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
-
+import app.morphe.extension.shared.spoof.ClientType;
 /**
  * The streaming session of a video made by the official website of a web client:
  * the mobile website for Mobile Web, and the desktop website for Web.
