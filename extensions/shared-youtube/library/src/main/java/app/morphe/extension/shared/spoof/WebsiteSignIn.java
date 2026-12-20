@@ -150,7 +150,7 @@ public final class WebsiteSignIn {
      * @return The sign in of a web client.
      */
     public static WebsiteSignIn of(ClientType client) {
-        return client == ClientType.WEB ? DESKTOP : client == ClientType.WEB_LIVE ? LIVE_DESKTOP : MOBILE;
+        return client == ClientType.WEB || client == ClientType.WEB_LIVE ? DESKTOP : MOBILE;
     }
 
     /**
