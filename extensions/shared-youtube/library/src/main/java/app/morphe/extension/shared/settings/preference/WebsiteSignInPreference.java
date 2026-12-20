@@ -40,7 +40,7 @@ import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.ui.SignInWebView;
 
 /**
- * Sign in of a web client (Mobile Web or Web), in a WebView. Each web client has its own sign in,
+ * Sign in of a web client (Mobile Web, Web or Web Live), in a WebView. Each web client has its own sign in,
  * and the preference shows the sign in of the web client of the settings.
  */
 @SuppressWarnings({"unused", "deprecation"})
