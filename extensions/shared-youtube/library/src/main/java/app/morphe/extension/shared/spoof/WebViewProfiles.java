@@ -40,6 +40,8 @@ public final class WebViewProfiles {
      */
     private static final String WEB_PROFILE_NAME = "MorpheWeb";
 
+    private static final String WEB_LIVE_PROFILE_NAME = "MorpheWebLive";
+
     private static final String MULTI_PROFILE_FEATURE = "MULTI_PROFILE";
 
     private static final String SUPPORT_LIBRARY_GLUE_CLASS = "org.chromium.support_lib_glue.SupportLibReflectionUtil";
