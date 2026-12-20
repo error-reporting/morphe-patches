@@ -1399,7 +1399,7 @@ public final class WebsiteSession {
                 String cookiesBefore = getRotatedCookies();
                 Logger.printDebug(() -> "Rotating the cookies of the web sign in, cookies present: "
                         + getRotatedCookieNames());
-                if (ClientType.WEB_LIVE) {
+                if (ClientType == ClientType.WEB_LIVE) {
                 webView.loadDataWithBaseURL(ClientType.WEB_LIVE.getWebsiteOrigin() + "/", LIVE_ROTATE_COOKIES_PAGE, "text/html", "utf-8", null);
                 } else {
                     webView.loadDataWithBaseURL(ClientType.WEB.getWebsiteOrigin() + "/", ROTATE_COOKIES_PAGE, "text/html", "utf-8", null);
