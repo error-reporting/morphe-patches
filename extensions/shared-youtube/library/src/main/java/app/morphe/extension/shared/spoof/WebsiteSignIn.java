@@ -102,8 +102,6 @@ public final class WebsiteSignIn {
 
     private static final WebsiteSignIn DESKTOP = new WebsiteSignIn(ClientType.WEB, DESKTOP_SIGN_IN_URL);
 
-    private static final WebsiteSignIn LIVE_DESKTOP = new WebsiteSignIn(ClientType.WEB_LIVE, DESKTOP_SIGN_IN_URL);
-
     /**
      * The web client of the sign in.
      */
