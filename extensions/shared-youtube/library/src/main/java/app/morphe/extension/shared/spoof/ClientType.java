@@ -432,7 +432,7 @@ public enum ClientType {
             true,
             MWEB.requireJS,
             MWEB.requirePoToken,
-            MWEB.requireSABR,
+            false,
             "Web Live"
     ),
     WEB_LIVE_NO_SABR(
