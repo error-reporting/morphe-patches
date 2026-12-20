@@ -1104,7 +1104,7 @@ public final class WebsiteSession {
     }
 
     private static String[] getAdRules(ClientType client) {
-        return client == ClientType.WEB ? DESKTOP_AD_RULES : client == ClientType.WEB_LIVE ? DESKTOP_AD_RULES : MOBILE_AD_RULES;
+        return client == ClientType.WEB || client == ClientType.WEB_LIVE ? DESKTOP_AD_RULES : MOBILE_AD_RULES;
     }
 
     /**
