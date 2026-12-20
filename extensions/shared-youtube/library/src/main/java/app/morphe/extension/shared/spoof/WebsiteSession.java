@@ -1687,7 +1687,7 @@ public final class WebsiteSession {
             settings.setMediaPlaybackRequiresUserGesture(false);
             settings.setLoadsImagesAutomatically(false);
             settings.setUserAgentString(client.getUserAgent());
-            if (client == ClientType.WEB) {
+            if (client == ClientType.WEB || client == ClientType.WEB_LIVE) {
                 setDesktopUserAgentMetadata(settings);
             }
             webView.addJavascriptInterface(new Bridge(this), JS_INTERFACE);
