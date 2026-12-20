@@ -884,7 +884,7 @@ public final class WebsiteSession {
      * @param client The web client of the page.
      */
     public static void warmUp(ClientType client) {
-        if (client == ClientType.WEB) {
+        if (client == ClientType.WEB || client == ClientType.WEB_LIVE) {
             rotateCookiesIfDue();
         }
         warmUp(client, 1);
