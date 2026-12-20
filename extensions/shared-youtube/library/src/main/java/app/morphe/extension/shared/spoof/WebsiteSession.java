@@ -931,7 +931,7 @@ public final class WebsiteSession {
                                 + " gave no session: " + ex + (keep ? ", the page is kept for the next video" : ""));
                     }
                     addToFreePagesOrClose(page, keep);
-                    if (client == ClientType.WEB && ex instanceof PageFailedException
+                    if (client == ClientType.WEB || client == ClientType.WEB_LIVE && ex instanceof PageFailedException
                             && attempt < MAX_PAGE_ATTEMPTS && page.generation == generation.get()) {
                         warmUp(client, attempt + 1);
                     }
