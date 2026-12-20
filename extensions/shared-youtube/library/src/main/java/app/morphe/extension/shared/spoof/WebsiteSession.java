@@ -1777,7 +1777,7 @@ public final class WebsiteSession {
                 @Override
                 public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
                     String url = request.getUrl().toString();
-                    if (client == ClientType.WEB && url.contains(ATTESTATION_REPORT_PATH)) {
+                    if (client == ClientType.WEB || client == ClientType.WEB_LIVE && url.contains(ATTESTATION_REPORT_PATH)) {
                         attestationReportSent = true;
                         Logger.printDebug(() -> "Website session: " + logName() + ": attestation report sent,"
                                 + " plays until attested: " + playsUntilAttested);
