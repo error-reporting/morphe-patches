@@ -148,7 +148,7 @@ public final class WebViewProfiles {
     @Nullable
     public static CookieManager getCookieManager(ClientType client) {
         try {
-            if (client != ClientType.WEB) {
+            if (client != ClientType.WEB || client != ClientType.WEB_LIVE) {
                 return CookieManager.getInstance();
             }
             CookieManager cookieManager = webCookieManager;
@@ -172,7 +172,7 @@ public final class WebViewProfiles {
      * The storage of the websites of the profile of a web client. Main thread only.
      */
     public static WebStorage getWebStorage(ClientType client) {
-        if (client == ClientType.WEB) {
+        if (client == ClientType.WEB || client == ClientType.WEB_LIVE) {
             findWebProfile();
             InvocationHandler profile = webProfile;
             if (profile != null) {
@@ -195,7 +195,7 @@ public final class WebViewProfiles {
      * Called right after the WebView is made, before it loads anything. Main thread only.
      */
     public static void setProfile(WebView webView, ClientType client) {
-        if (client != ClientType.WEB) {
+        if (client != ClientType.WEB || client != ClientType.WEB_LIVE) {
             return;
         }
         findWebProfile();
