@@ -1961,7 +1961,7 @@ public final class WebsiteSession {
                 cookieManager.setCookie(origin, CONSENT_REJECTED_COOKIE);
             }
             webView.loadUrl(origin + WATCH_PATH + Uri.encode(videoId) + WATCH_URL_VERIFIED_PARAMETERS
-                    + (client == ClientType.WEB ? DESKTOP_THEME_REFRESH_PARAMETER : ""));
+                    + (client == ClientType.WEB || client == ClientType.WEB_LIVE ? DESKTOP_THEME_REFRESH_PARAMETER : ""));
         }
 
         /**
