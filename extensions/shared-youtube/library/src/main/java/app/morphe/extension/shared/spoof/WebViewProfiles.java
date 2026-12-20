@@ -212,7 +212,7 @@ public final class WebViewProfiles {
             if (provider != null && client == ClientType.WEB_LIVE) {
                 call(provider, "WebViewProviderBoundaryInterface", "setProfile",
                         new Class<?>[]{String.class}, WEB_LIVE_PROFILE_NAME);
-            }, elif (provider != null) { 
+            } elif (provider != null) {
                 call(provider, "WebViewProviderBoundaryInterface", "setProfile",
                         new Class<?>[]{String.class}, WEB_PROFILE_NAME);
             }
