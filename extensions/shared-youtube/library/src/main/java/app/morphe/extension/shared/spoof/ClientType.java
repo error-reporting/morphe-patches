@@ -452,7 +452,7 @@ public enum ClientType {
             MWEB.requireJS,
             MWEB.requirePoToken,
             false,
-            "Web Live"
+            "Web Live No sabr"
     ),
     /**
      * Video not playable: Kids, Paid, Movie, Private, Age-restricted.
