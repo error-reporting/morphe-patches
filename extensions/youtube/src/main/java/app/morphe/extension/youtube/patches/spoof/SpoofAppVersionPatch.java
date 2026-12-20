@@ -12,7 +12,7 @@ import static app.morphe.extension.shared.spoof.SpoofAppVersionPatch.isSpoofingT
 @SuppressWarnings("unused")
 public class SpoofAppVersionPatch {
 
-    private static final boolean DISABLE_BOLD_ICONS = isSpoofingToLessThan("20.30.00");
+    private static final boolean DISABLE_BOLD_ICONS = isSpoofingToLessThan("20.32.00");
 
     /**
      * Injection point.
