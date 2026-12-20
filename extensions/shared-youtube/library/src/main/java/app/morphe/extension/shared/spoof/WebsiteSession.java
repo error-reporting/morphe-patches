@@ -1101,7 +1101,7 @@ public final class WebsiteSession {
     }
 
     private static String[] getAdRules(ClientType client) {
-        return client == ClientType.WEB ? DESKTOP_AD_RULES : MOBILE_AD_RULES;
+        return client == ClientType.WEB ? DESKTOP_AD_RULES : client == ClientType.WEB_LIVE ? DESKTOP_AD_RULES : MOBILE_AD_RULES;
     }
 
     /**
@@ -2157,7 +2157,7 @@ public final class WebsiteSession {
                                 + ": waiting for the PoToken, request PoToken bytes: " + poTokenLength);
                         return;
                     }
-                    if (page.client == ClientType.WEB) {
+                    if (page.client == ClientType.WEB || page.client == ClientType.WEB_LIVE) {
                         if (page.attestationPending && page.unconfirmedSession != null) {
                             // The page plays until the server attests its playback, and its requests are of the
                             // same stream: the session is the one of the request that got the pending status.
