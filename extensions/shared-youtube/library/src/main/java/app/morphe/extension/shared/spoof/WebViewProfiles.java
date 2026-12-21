@@ -206,13 +206,17 @@ public final class WebViewProfiles {
             return;
         }
         try {
+            if (provider != null && client == ClientType.WEB_LIVE) {
             InvocationHandler provider = (InvocationHandler) call(factory,
                     "WebViewProviderFactoryBoundaryInterface", "createWebView",
                     new Class<?>[]{WebView.class}, webView);
                 call(provider, "WebViewProviderBoundaryInterface", "setProfile",
-            if (provider != null && client == ClientType.WEB_LIVE) {
                         new Class<?>[]{String.class}, WEB_LIVE_PROFILE_NAME);
             } elif (provider != null) {
+            InvocationHandler provider = (InvocationHandler) call(factory,
+                    "WebViewProviderFactoryBoundaryInterface", "createWebView",
+                    new Class<?>[]{WebView.class}, webView);
+                call(provider, "WebViewProviderBoundaryInterface", "setProfile",
                         new Class<?>[]{String.class}, WEB_PROFILE_NAME);
               }
         } catch (Exception ex) {
