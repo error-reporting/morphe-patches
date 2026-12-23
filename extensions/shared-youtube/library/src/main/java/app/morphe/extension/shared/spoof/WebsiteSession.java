@@ -1418,6 +1418,7 @@ public final class WebsiteSession {
                 Logger.printDebug(() -> "Rotating the cookies of the web sign in, cookies present: "
                         + getRotatedCookieNames());
                     webView.loadDataWithBaseURL(ClientType.WEB.getWebsiteOrigin() + "/", ROTATE_COOKIES_PAGE, "text/html", "utf-8", null);
+                    webView.loadDataWithBaseURL(ClientType.WEB_LIVE.getWebsiteOrigin() + "/", LIVE_ROTATE_COOKIES_PAGE, "text/html", "utf-8", null);
                     mainHandler.postDelayed(new Runnable() {
                     @Override
                     public void run() {
