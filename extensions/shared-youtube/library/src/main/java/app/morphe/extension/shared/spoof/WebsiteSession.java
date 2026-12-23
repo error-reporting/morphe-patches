@@ -1444,7 +1444,7 @@ public final class WebsiteSession {
      * @return The values of the cookies that are rotated, which are never logged.
      */
     private static String getRotatedCookies() {
-        if (ClientType.WEB_LIVE) {
+        if (ClientType = ClientType.WEB_LIVE) {
         String cookies = WebsiteSignIn.of(ClientType.WEB_LIVE).getCookies();
         } else {
         String cookies = WebsiteSignIn.of(ClientType.WEB).getCookies();
