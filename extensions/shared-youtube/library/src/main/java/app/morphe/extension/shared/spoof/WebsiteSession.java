@@ -1707,7 +1707,7 @@ public final class WebsiteSession {
         Page(int generation, ClientType client) {
             this.generation = generation;
             this.client = client;
-            hookScript = client == ClientType.WEB || ClientType.WEB_LIVE ? DESKTOP_PAGE_SCRIPT + HOOK_SCRIPT : HOOK_SCRIPT;
+            hookScript = client == ClientType.WEB || client == ClientType.WEB_LIVE ? DESKTOP_PAGE_SCRIPT + HOOK_SCRIPT : HOOK_SCRIPT;
             final boolean rotatingCookies = cookieRotationViewRef != null && cookieRotationViewRef.get() != null;
             final long sinceRotation = SystemClock.elapsedRealtime() - lastCookieRotationTime;
             Logger.printDebug(() -> "Website session: made page " + number + ", client: " + client
