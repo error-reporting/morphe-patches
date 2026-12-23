@@ -1353,7 +1353,7 @@ public final class WebsiteSession {
             final long start = SystemClock.elapsedRealtime();
             WebView activeView = cookieRotationViewRef != null ? cookieRotationViewRef.get() : null;
             if (activeView != null || start - lastCookieRotationTime < ROTATE_COOKIES_INTERVAL_MILLISECONDS
-                    || !WebsiteSignIn.of(ClientType.WEB).isSignedIn()) {
+                    || !WebsiteSignIn.of(ClientType.WEB).isSignedIn() || !WebsiteSignIn.of(ClientType.WEB_LIVE).isSignedIn()) {
                 return;
             }
             lastCookieRotationTime = start;
