@@ -1444,28 +1444,44 @@ public final class WebsiteSession {
      * @return The values of the cookies that are rotated, which are never logged.
      */
     private static String getRotatedCookies() {
-        String cookies = WebsiteSignIn.of(ClientType.WEB_LIVE).getCookies(); || WebsiteSignIn.of(ClientType.WEB).getCookies();
-        StringBuilder values = new StringBuilder();
-        for (String name : ROTATED_COOKIES) {
-            values.append(WebsiteSignIn.getCookieValue(cookies, name)).append(';');
-        }
-        return values.toString();
+    StringBuilder values = new StringBuilder();
+    appendCookiesForClient(values, ClientType.WEB);
+    appendCookiesForClient(values, ClientType.WEB_LIVE); // replace with the actual enum constant
+    return values.toString();
     }
-
+    private static void appendCookiesForClient(StringBuilder values, ClientType clientType) {
+    String cookies = WebsiteSignIn.of(clientType).getCookies();
+    if (cookies == null || cookies.isEmpty()) {
+        return;
+    }
+        for (String name : ROTATED_COOKIES) {
+        String value = WebsiteSignIn.getCookieValue(cookies, name);
+        if (value != null && !value.isEmpty()) {
+            values.append(value).append(';');
+        }
+     }
+ }
     /**
-     * @return The names of the cookies that are rotated that the web sign in has, for the logs.
-     */
-    private static String getRotatedCookieNames() {
-        String cookies = WebsiteSignIn.of(ClientType.WEB).getCookies(); || WebsiteSignIn.of(ClientType.WEB_LIVE).getCookies();
-        StringBuilder names = new StringBuilder();
-        for (String name : ROTATED_COOKIES) {
-            if (WebsiteSignIn.getCookieValue(cookies, name) != null) {
-                names.append(names.length() == 0 ? "" : ", ").append(name);
-            }
-        }
-        return names.length() == 0 ? "none" : names.toString();
-    }
+ * @return The names of the rotated cookies present across sign-in clients, for the logs.
+ */
+private static String getRotatedCookieNames() {
+    StringBuilder names = new StringBuilder();
+    appendCookieNamesForClient(names, ClientType.WEB);
+    appendCookieNamesForClient(names, ClientType.WEB_LIVE); // replace with the actual enum constant
+    return names.length() == 0 ? "none" : names.toString();
+}
 
+private static void appendCookieNamesForClient(StringBuilder names, ClientType clientType) {
+    String cookies = WebsiteSignIn.of(clientType).getCookies();
+    if (cookies == null || cookies.isEmpty()) {
+        return;
+    }
+    for (String name : ROTATED_COOKIES) {
+        if (WebsiteSignIn.getCookieValue(cookies, name) != null) {
+            names.append(names.length() == 0 ? "" : ", ").append(name);
+        }
+    }
+}
     /**
      * @return If a request of the page that rotates the cookies is logged: the requests of the accounts site.
      */
@@ -1807,7 +1823,7 @@ public final class WebsiteSession {
                 @Override
                 public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
                     String url = request.getUrl().toString();
-                    if (client == ClientType.WEB || client == ClientType.WEB_LIVE && url.contains(ATTESTATION_REPORT_PATH)) {
+                    if (client == ClientType.WEB && url.contains(ATTESTATION_REPORT_PATH) || client == ClientType.WEB_LIVE && url.contains(ATTESTATION_REPORT_PATH)) {
                         attestationReportSent = true;
                         Logger.printDebug(() -> "Website session: " + logName() + ": attestation report sent,"
                                 + " plays until attested: " + playsUntilAttested);
@@ -2408,4 +2424,4 @@ public final class WebsiteSession {
                 Logger.printDebug(() -> "Website session: " + page.logName() + ": " + message);
             }
         }
-}
+  }
