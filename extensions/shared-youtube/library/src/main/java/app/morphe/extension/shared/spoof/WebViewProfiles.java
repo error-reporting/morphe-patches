@@ -118,6 +118,9 @@ public final class WebViewProfiles {
                         "WebViewProviderFactoryBoundaryInterface", "getProfileStore", new Class<?>[0]);
                 InvocationHandler profile = store == null ? null : (InvocationHandler) call(store,
                         "ProfileStoreBoundaryInterface", "getOrCreateProfile",
+                        new Class<?>[]{String.class}, WEB_LIVE_PROFILE_NAME);
+                InvocationHandler profile = store == null ? null : (InvocationHandler) call(store,
+                        "ProfileStoreBoundaryInterface", "getOrCreateProfile",
                         new Class<?>[]{String.class}, WEB_PROFILE_NAME);
                 cookieManager = profile == null ? null : (CookieManager) call(profile,
                         "ProfileBoundaryInterface", "getCookieManager", new Class<?>[0]);
