@@ -209,10 +209,10 @@ public final class WebViewProfiles {
             InvocationHandler provider = (InvocationHandler) call(factory,
                     "WebViewProviderFactoryBoundaryInterface", "createWebView",
                     new Class<?>[]{WebView.class}, webView);
-             if (provider != null && client == ClientType.WEB_LIVE) {
+             if (provider != null) {
                 call(provider, "WebViewProviderBoundaryInterface", "setProfile",
                         new Class<?>[]{String.class}, WEB_LIVE_PROFILE_NAME);
-           } elif (provider != null) {
+                 
                 call(provider, "WebViewProviderBoundaryInterface", "setProfile",
                         new Class<?>[]{String.class}, WEB_PROFILE_NAME);
               }
