@@ -1444,6 +1444,9 @@ public final class WebsiteSession {
      * @return The values of the cookies that are rotated, which are never logged.
      */
     private static String getRotatedCookies() {
+        if (ClientType.WEB_LIVE) {
+        String cookies = WebsiteSignIn.of(ClientType.WEB_LIVE).getCookies();
+        } else {
         String cookies = WebsiteSignIn.of(ClientType.WEB).getCookies();
         StringBuilder values = new StringBuilder();
         for (String name : ROTATED_COOKIES) {
@@ -1451,6 +1454,7 @@ public final class WebsiteSession {
         }
         return values.toString();
     }
+}
 
     /**
      * @return The names of the cookies that are rotated that the web sign in has, for the logs.
@@ -1703,7 +1707,7 @@ public final class WebsiteSession {
         Page(int generation, ClientType client) {
             this.generation = generation;
             this.client = client;
-            hookScript = client == ClientType.WEB ? DESKTOP_PAGE_SCRIPT + HOOK_SCRIPT : HOOK_SCRIPT;
+            hookScript = client == ClientType.WEB || ClientType.WEB_LIVE ? DESKTOP_PAGE_SCRIPT + HOOK_SCRIPT : HOOK_SCRIPT;
             final boolean rotatingCookies = cookieRotationViewRef != null && cookieRotationViewRef.get() != null;
             final long sinceRotation = SystemClock.elapsedRealtime() - lastCookieRotationTime;
             Logger.printDebug(() -> "Website session: made page " + number + ", client: " + client
