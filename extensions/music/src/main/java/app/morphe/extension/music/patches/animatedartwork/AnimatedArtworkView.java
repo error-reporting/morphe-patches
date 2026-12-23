@@ -63,6 +63,7 @@ import app.morphe.extension.music.settings.Settings;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.preference.SeekBarPreference;
+import app.morphe.extension.shared.theme.ThemeFilterPatch;
 
 /**
  * Plays an artwork video in a loop over the player artwork, or as the background of the full
@@ -290,6 +291,12 @@ final class AnimatedArtworkView extends TextureView
         setAlpha(0);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         setSurfaceTextureListener(this);
+
+        // The light theme inverts the whole window, so the video needs the inverse to keep its colors.
+        float[] photoMatrix = ThemeFilterPatch.createCurrentPhotoMatrix();
+        if (photoMatrix != null) {
+            ThemeFilterPatch.setLayerMatrix(this, photoMatrix);
+        }
     }
 
     /**
@@ -310,7 +317,7 @@ final class AnimatedArtworkView extends TextureView
      * @param brightness 100 for no fade, the default for the default fade, and 0 for black.
      */
     private static ShapeDrawable createFade(int brightness) {
-        final int[] colors = new int[FADE_ALPHAS.length];
+        int[] colors = new int[FADE_ALPHAS.length];
         for (int i = 0; i < colors.length; i++) {
             final float alpha = FADE_ALPHAS[i];
             final float scaled;
@@ -484,7 +491,13 @@ final class AnimatedArtworkView extends TextureView
                     ArtworkOverlayCleaner.restore(this);
                 }
                 if (fullscreenOverlay != null) {
-                    if (!shown || !rendering) {
+                    // Keep the controls visible while they would also fade the lyrics.
+                    if (isLyricsVisibleInSplitLayout()) {
+                        cancelAutoHide();
+                        if (controlsHidden || controlsAnimator != null) {
+                            setControlsHidden(false);
+                        }
+                    } else if (!shown || !rendering) {
                         resetFullscreenState();
                     } else if (controlsHidden || controlsAnimator != null) {
                         // Keep the controls faded if the app changes them.
@@ -597,8 +610,18 @@ final class AnimatedArtworkView extends TextureView
         return fullscreenOverlay != null && rendering && getVisibility() == VISIBLE;
     }
 
+    /**
+     * Whether hiding the controls would also fade the lyrics in the split layout, where the
+     * lyrics panel is a child of the player page.
+     */
+    private boolean isLyricsVisibleInSplitLayout() {
+        return fullscreenOverlay != null && LyricsPanelInstaller.isLyricsVisibleInSplitLayout();
+    }
+
     private void scheduleAutoHide() {
-        removeCallbacks(autoHideRunnable);
+        cancelAutoHide();
+        // Auto-hide would fade the lyrics as well.
+        if (isLyricsVisibleInSplitLayout()) return;
         autoHideScheduled = true;
         postDelayed(autoHideRunnable, FULLSCREEN_AUTO_HIDE_DELAY_MS);
     }
@@ -622,6 +645,8 @@ final class AnimatedArtworkView extends TextureView
     private void setControlsHidden(boolean hidden) {
         cancelAutoHide();
         cancelControlsAnimation();
+        // Hiding the controls would also fade the lyrics.
+        if (hidden && isLyricsVisibleInSplitLayout()) return;
 
         final float endAlpha = hidden ? 0 : 1;
         if (hidden == controlsHidden && controlsAlpha == endAlpha) {

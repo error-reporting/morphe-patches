@@ -10,10 +10,10 @@
 
 package app.morphe.extension.youtube.patches.components;
 
-
 import android.net.Uri;
 import android.support.v7.widget.RecyclerView;
 import android.util.Base64;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -32,13 +32,14 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceType;
 import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
-import app.morphe.extension.shared.patches.ElementHostsPatch;
+import app.morphe.extension.shared.patches.RenderNextElementsPatch;
 import app.morphe.extension.shared.patches.components.BufferAsciiStrings;
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroupList;
 import app.morphe.extension.shared.patches.components.ContextInterface;
 import app.morphe.extension.shared.patches.components.Filter;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
+import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.youtube.innertube.NextResponseOuterClass.ChannelGuidelinesStateEntityPayload;
 import app.morphe.extension.youtube.innertube.NextResponseOuterClass.NewElement;
 import app.morphe.extension.youtube.patches.VersionCheckPatch;
@@ -330,7 +331,7 @@ public class CommentsFilter extends Filter {
         }
 
         if (matchedGroup == comments) {
-            if (ElementHostsPatch.isRenderNextContext(contextInterface)
+            if (RenderNextElementsPatch.isRenderNextContext(contextInterface)
                     && Utils.startsWith(path, VIDEO_METADATA_CAROUSEL_PATH)
                     && Settings.HIDE_COMMENTS_PREVIEW_COMMENT_CARDS.get()) {
                 return true;
@@ -346,7 +347,7 @@ public class CommentsFilter extends Filter {
         }
 
         if (matchedGroup == commentThreads) {
-            return ElementHostsPatch.isRenderNextContext(contextInterface)
+            return RenderNextElementsPatch.isRenderNextContext(contextInterface)
                     && (Settings.HIDE_COMMENTS_DISLIKE_BUTTON.get()
                     || Settings.HIDE_COMMENTS_GIFS_AND_IMAGES.get()
                     || Settings.HIDE_COMMENTS_MENU_BUTTON.get()
@@ -529,11 +530,8 @@ public class CommentsFilter extends Filter {
         }
     }
 
-    /**
-     * Injection point.
-     */
-    public static void hideLiveChatScrollToBottomButton(View view) {
-        if (Settings.HIDE_LIVE_CHAT_SCROLL_TO_BOTTOM_BUTTON.get() && view != null) {
+    private static void hideLiveChatButton(BooleanSetting setting, @Nullable View view) {
+        if (setting.get() && view != null) {
             ViewGroup.LayoutParams lp = view.getLayoutParams();
             if (lp != null) {
                 lp.width = 0;
@@ -543,6 +541,13 @@ public class CommentsFilter extends Filter {
 
             view.setVisibility(View.GONE);
         }
+    }
+
+    /**
+     * Injection point.
+     */
+    public static void hideLiveChatScrollToBottomButton(View view) {
+        hideLiveChatButton(Settings.HIDE_LIVE_CHAT_SCROLL_TO_BOTTOM_BUTTON, view);
     }
 
     /**
@@ -571,16 +576,7 @@ public class CommentsFilter extends Filter {
      * Injection point.
      */
     public static void hideLiveChatThanksButton(View view) {
-        if (Settings.HIDE_LIVE_CHAT_THANKS_BUTTON.get() && view != null) {
-            ViewGroup.LayoutParams lp = view.getLayoutParams();
-            if (lp != null) {
-                lp.width = 0;
-                lp.height = 0;
-                view.setLayoutParams(lp);
-            }
-
-            view.setVisibility(View.GONE);
-        }
+        hideLiveChatButton(Settings.HIDE_LIVE_CHAT_THANKS_BUTTON, view);
     }
 
     /**
@@ -603,11 +599,24 @@ public class CommentsFilter extends Filter {
     /**
      * Injection point.
      */
+    public static boolean onRenderNextTouch(ViewGroup view, MotionEvent event) {
+        try {
+            return HiddenPreviewComment.onRenderNextTouch(view, event);
+        } catch (Exception ex) {
+            Logger.printException(() -> "onRenderNextTouch failure", ex);
+            return false;
+        }
+    }
+
+    /**
+     * Injection point.
+     */
     public static byte[] onCommentsLoaded(byte[] bytes) {
         try {
             final boolean hideTopics = Settings.HIDE_COMMENTS_TOPICS.get();
             // The titles are also read while none is filtered, so the filter can list them.
             final boolean filterCarousel = Settings.HIDE_COMMENTS_CAROUSEL.get();
+            final boolean hidePreviewComment = Settings.HIDE_COMMENTS_PREVIEW_COMMENT.get();
             // Every element is parsed here otherwise, on the main thread. The identifiers of the filter bar,
             // the carousel and the replies button are also in the bytes of their element,
             // see FeedVideoCardsPatch.getElementText().
@@ -615,10 +624,14 @@ public class CommentsFilter extends Filter {
             NewElement newElement = null;
             if (hideTopics && elementText.contains(CHIP_BAR_PATH_PREFIX)) {
                 newElement = CommentsElements.removeTopicsFilter(NewElement.parseFrom(bytes));
-            } else if ((hideTopics || filterCarousel) && elementText.contains(VIDEO_METADATA_CAROUSEL_PATH)) {
-                newElement = CommentsElements.filterCarousel(NewElement.parseFrom(bytes), hideTopics,
+            } else if ((hideTopics || filterCarousel || hidePreviewComment)
+                    && elementText.contains(VIDEO_METADATA_CAROUSEL_PATH)) {
+                newElement = CommentsElements.filterCarousel(NewElement.parseFrom(bytes), hideTopics, hidePreviewComment,
                         filterCarousel ? commentsCarouselFilterStrings : Collections.emptyList(),
                         filterCarousel ? commentsCarouselNames : null);
+                if (hidePreviewComment && newElement != null) {
+                    HiddenPreviewComment.onCarouselParsed();
+                }
             } else if (elementText.contains(VIEW_REPLIES_BUTTON_PATH)) {
                 newElement = CommentsElements.setRepliesCollapse(NewElement.parseFrom(bytes),
                         !Settings.DISABLE_COMMENT_REPLIES_COLLAPSE.get());

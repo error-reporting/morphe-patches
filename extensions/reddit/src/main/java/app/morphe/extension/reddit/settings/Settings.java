@@ -38,6 +38,7 @@ import app.morphe.extension.reddit.patches.PostSidePanelPatch.FeedDim;
 import app.morphe.extension.reddit.patches.PostSidePanelPatch.PanelWidth;
 import app.morphe.extension.reddit.patches.PrivateBrowsingModePatch.PrivateBrowsingMode;
 import app.morphe.extension.reddit.patches.QuickButtonsPatch.QuickButton;
+import app.morphe.extension.reddit.patches.RecentlyVisitedLimitPatch;
 import app.morphe.extension.reddit.patches.SanitizeSharingLinksPatch.CustomShareLinkDomainAvailability;
 import app.morphe.extension.reddit.patches.SanitizeSharingLinksPatch.ShareLinkDomain;
 import app.morphe.extension.reddit.patches.ShowViewCountPatch.ViewCount;
@@ -132,6 +133,7 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_COMMUNITY_MENU_BADGE = new BooleanSetting("morphe_hide_community_menu_badge", FALSE, true);
     public static final BooleanSetting HIDE_EXIT_HINT = new BooleanSetting("morphe_hide_exit_hint", FALSE);
     public static final BooleanSetting HIDE_FEED_POST_HEADER = new BooleanSetting("morphe_hide_feed_post_header", FALSE, true);
+    public static final BooleanSetting HIDE_FEED_POST_MENU_BUTTON = new BooleanSetting("morphe_hide_feed_post_menu_button", FALSE, true);
     public static final BooleanSetting HIDE_FEED_POST_MOD_BADGE = new BooleanSetting("morphe_hide_feed_post_mod_badge", FALSE, true);
     public static final BooleanSetting HIDE_FEED_POST_SUBREDDIT_ICON = new BooleanSetting("morphe_hide_feed_post_subreddit_icon", FALSE, true);
     public static final BooleanSetting HIDE_FEED_POST_USER_AVATAR = new BooleanSetting("morphe_hide_feed_post_user_avatar", FALSE, true);
@@ -143,6 +145,7 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_JOIN_CONVERSATION_BUTTON = new BooleanSetting("morphe_hide_join_conversation_button", FALSE);
     public static final BooleanSetting HIDE_MEDIA_VIEWER_OVERLAY = new BooleanSetting("morphe_hide_media_viewer_overlay", FALSE);
     public static final BooleanSetting HIDE_PEOPLE_ALSO_SEARCH_FOR_SECTION = new BooleanSetting("morphe_hide_people_also_search_for_section", FALSE, true);
+    public static final BooleanSetting HIDE_PINNED_POSTS = new BooleanSetting("morphe_hide_pinned_posts", FALSE, true);
     public static final BooleanSetting HIDE_POPULAR_TAB = new BooleanSetting("morphe_hide_popular_tab", FALSE, true, parentNot(DISABLE_MODERN_HOME));
     public static final BooleanSetting HIDE_RELATED_POSTS_SECTION = new BooleanSetting("morphe_hide_related_posts_section", FALSE, true);
     public static final BooleanSetting HIDE_SUSPENSION_BANNER = new BooleanSetting("morphe_hide_suspension_banner", FALSE, true);
@@ -281,6 +284,7 @@ public class Settings extends BaseSettings {
             parentsAll(parent(GLASS_NAVIGATION_BAR), parent(GLASS_NAVIGATION_BAR_SEARCH_BUTTON), parent(GLASS_NAVIGATION_BAR_TOP_TABS)));
     public static final StringSetting GLASS_NAVIGATION_BAR_MY_PRESET = new StringSetting("morphe_glass_navigation_bar_my_preset", "");
     public static final BooleanSetting HIGH_CONTRAST_NAVIGATION_BUTTONS = new BooleanSetting("morphe_high_contrast_navigation_buttons", FALSE, true);
+    public static final IntegerSetting NAVIGATION_ICON_SIZE = new IntegerSetting("morphe_navigation_icon_size", 100, true);
     public static final IntegerSetting NAVIGATION_LABEL_SIZE = new IntegerSetting("morphe_navigation_label_size", 100, true);
     public static final StringSetting NAVIGATION_BAR_CUSTOM_FEED = new StringSetting("morphe_navigation_bar_custom_feed", "", true);
     public static final StringSetting NAVIGATION_BAR_CUSTOM_FEED_NAME = new StringSetting("morphe_navigation_bar_custom_feed_name", "", true);
@@ -326,6 +330,7 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_REDDIT_PRO_SHELF = new BooleanSetting("morphe_hide_reddit_pro_shelf", FALSE, true);
     public static final BooleanSetting HIDE_RESOURCES_SHELF = new BooleanSetting("morphe_hide_resources_shelf", FALSE, true);
     public static final BooleanSetting HIDE_START_A_COMMUNITY_SHELF = new BooleanSetting("morphe_hide_start_a_community_shelf", FALSE, true);
+    public static final IntegerSetting RECENTLY_VISITED_LIMIT = new IntegerSetting("morphe_recently_visited_limit", RecentlyVisitedLimitPatch.DEFAULT_LIMIT, true);
     public static final BooleanSetting SETTINGS_IN_SIDEBAR = new BooleanSetting("morphe_settings_in_sidebar", TRUE, true);
 
     private static final BooleanSetting DEPRECATED_HIDE_ANSWERS_BUTTON = new BooleanSetting("morphe_hide_answers_button", FALSE, true);
@@ -373,6 +378,8 @@ public class Settings extends BaseSettings {
                 0, 80, 5, "%"));
         SeekBarPreference.register(new SeekBarConfig(FEED_CARDS_STACK_BLUR_AMOUNT,
                 0, 8, 1, "dp"));
+        SeekBarPreference.register(new SeekBarConfig(NAVIGATION_ICON_SIZE,
+                70, 130, 10, "%"));
         SeekBarPreference.register(new SeekBarConfig(NAVIGATION_LABEL_SIZE,
                 80, 150, 10, "%"));
 

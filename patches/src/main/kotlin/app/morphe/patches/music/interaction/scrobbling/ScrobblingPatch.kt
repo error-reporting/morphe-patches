@@ -58,7 +58,6 @@ val scrobblingPatch = patch(
                     ),
                     NonInteractivePreference(
                         key = "morphe_music_listenbrainz_token",
-                        titleKey = "morphe_music_listenbrainz_token_title",
                         summaryKey = null,
                         tag = "app.morphe.extension.music.settings.preference.ListenBrainzTokenPreference",
                         selectable = true
@@ -110,7 +109,7 @@ val scrobblingPatch = patch(
             PreferenceCategory(
                 key = "morphe_settings_music_scrobbling_metadata",
                 preferences = setOf(
-                    SwitchPreference("morphe_music_scrobbling_metadata_cleanup"),
+                    SwitchPreference("morphe_music_scrobbling_metadata_cleanup", summary = true),
                     TextPreference("morphe_music_scrobbling_custom_regex"),
                     SwitchPreference("morphe_music_scrobbling_parse_title", summary = true),
                     SwitchPreference("morphe_music_scrobbling_guess_album", summary = true)
@@ -122,7 +121,6 @@ val scrobblingPatch = patch(
                     NonInteractivePreference(
                         key = "morphe_music_scrobbling_about",
                         titleKey = null,
-                        summaryKey = "morphe_music_scrobbling_about_summary"
                     )
                 )
             )

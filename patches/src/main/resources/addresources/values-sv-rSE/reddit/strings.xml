@@ -107,6 +107,9 @@ Second \"item\" text"</string>
   <!-- layout.bottombar.highContrastNavigationButtonsPatch -->
   <string name="morphe_high_contrast_navigation_buttons_title">Knappar med hög kontrast</string>
   <string name="morphe_high_contrast_navigation_buttons_summary">Visar de omarkerade knapparna i navigeringsfältet och de översta flikarna i svart i ljust läge och vitt i mörkt läge, istället för grått</string>
+  <!-- layout.bottombar.navigationIconSizePatch -->
+  <string name="morphe_navigation_icon_size_title">Ikonstorlek</string>
+  <string name="morphe_navigation_icon_size_summary">Storleken på knappikonerna i navigeringsfältet</string>
   <!-- layout.bottombar.navigationLabelSizePatch -->
   <string name="morphe_navigation_label_size_title">Etikettstorlek</string>
   <string name="morphe_navigation_label_size_summary">Textstorlek för knappnamnen i navigeringsfältet. Namn som inte får plats avslutas med \"…\"</string>
@@ -374,6 +377,9 @@ Second \"item\" text"</string>
   <!-- layout.peoplealsosearchfor.hidePeopleAlsoSearchForSectionPatch -->
   <string name="morphe_hide_people_also_search_for_section_title">Dölj avsnittet \"Andra söker även efter\"</string>
   <string name="morphe_hide_people_also_search_for_section_summary">Döljer avsnittet \"Andra söker även efter\" från sökresultaten</string>
+  <!-- layout.pinnedposts.hidePinnedPostsPatch -->
+  <string name="morphe_hide_pinned_posts_title">Dölj fastnålade inlägg</string>
+  <string name="morphe_hide_pinned_posts_summary">Döljer fastnålade inlägg i subreddit-flöden</string>
   <!-- layout.playbackspeed.videoPlaybackSpeedPatch -->
   <string name="morphe_video_playback_speed_controls_title">Videouppspelningshastighet</string>
   <string name="morphe_video_playback_speed_controls_summary">Lägger till Reddits kontroller för uppspelningshastighet (0,5× till 2×) i videospelaren i helskärmsläge</string>
@@ -466,6 +472,10 @@ Second \"item\" text"</string>
   <string name="morphe_hide_reddit_pro_shelf_title">Dölj hyllan \"Reddit Pro\"</string>
   <string name="morphe_hide_resources_shelf_title">Dölj hyllan Resurser</string>
   <string name="morphe_hide_start_a_community_shelf_title">Dölj hyllan \"Starta en community\"</string>
+  <!-- layout.sidebar.recentlyVisitedLimitPatch -->
+  <string name="morphe_recently_visited_limit_title">Gräns för nyligen besökta communitys</string>
+  <string name="morphe_recently_visited_limit_summary">Välj hur många communitys som ska sparas (%1$s–%2$s). Om du sänker gränsen tar Reddit bort äldre poster nästa gång du besöker en community</string>
+  <string name="morphe_recently_visited_limit_invalid">Ange ett heltal från %1$s till %2$s</string>
   <!-- layout.sidebar.settingsInSidebarPatch -->
   <string name="morphe_settings_in_sidebar_title">Visa Morphe-inställningar</string>
   <string name="morphe_settings_in_sidebar_summary">Visar Morphe-inställningarna högst upp i sidofältet</string>
@@ -780,7 +790,8 @@ Detta kan inte stängas av i appen. Endast rensning av appdata ångrar detta."</
   <string name="morphe_screen_sidebar_title">Sidofält</string>
   <string name="morphe_screen_filters_title">Filter</string>
   <string name="morphe_about_summary">Tilläggsversion och officiella länkar</string>
-  <string name="morphe_ads_screen_summary">Annonser i flödet och i kommentarer</string>
+  <string name="morphe_ads_and_filters_screen_title">Annonser och filter</string>
+  <string name="morphe_ads_screen_summary">Annonser, innehållsfilter, visade inlägg och nyckelordsfilter</string>
   <string name="morphe_app_downgrade_dialog_message">"Den här installationen av Reddit nedgraderades från &lt;b&gt;%1$s&lt;/b&gt; till &lt;b&gt;%2$s&lt;/b&gt;
 &lt;br/&gt;&lt;br/&gt;
 Appdata från en nyare version fungerar inte med äldre versioner och appen kanske inte fungerar korrekt.
@@ -789,10 +800,14 @@ För att använda en äldre version måste du &lt;b&gt;avinstallera&lt;/b&gt; Re
   <string name="morphe_app_downgrade_dialog_open_app_info">Öppna appinfo</string>
   <string name="morphe_app_downgrade_dialog_title">Nedgradering stöds inte</string>
   <string name="morphe_comments_screen_title">Kommentarer</string>
-  <string name="morphe_comments_screen_summary">Bottar, flairs, hopfällning och indragslinjer</string>
+  <string name="morphe_comments_screen_summary">Bottar, flairs, indenteringslinjer, fällning och svar</string>
+  <string name="morphe_comments_section_collapsing_title">Fällning</string>
+  <string name="morphe_comments_section_display_title">Visning</string>
+  <string name="morphe_comments_section_replying_title">Svar</string>
   <string name="morphe_feed_screen_title">Flöde</string>
-  <string name="morphe_feed_screen_summary">Hemflikar, uppdatering, visning, hyllor, filter och sökning</string>
-  <string name="morphe_feed_section_display_title">Visning</string>
+  <string name="morphe_feed_screen_summary">Hemflikar, uppdatering, layout, inläggskort, hyllor och sökning</string>
+  <string name="morphe_feed_section_layout_title">Layout</string>
+  <string name="morphe_feed_section_post_card_title">Inläggskort</string>
   <string name="morphe_feed_section_refresh_title">Uppdatering och skrollning</string>
   <string name="morphe_feed_section_search_title">Sök</string>
   <string name="morphe_feed_section_shelves_title">Hyllor och höjdpunkter</string>
@@ -808,21 +823,21 @@ För att använda en äldre version måste du &lt;b&gt;avinstallera&lt;/b&gt; Re
   <string name="morphe_media_screen_summary">Mediavisare, video och nedladdningar</string>
   <string name="morphe_media_section_downloads_title">Nedladdningar</string>
   <string name="morphe_media_section_video_title">Video</string>
-  <string name="morphe_misc_screen_summary">Import/export, språk, länkar, delning, integritet och felsökning</string>
-  <string name="morphe_misc_section_inbox_title">Inkorg</string>
+  <string name="morphe_misc_screen_summary">Inställningar, inkorg, chatt, länkar, delning, integritet och felsökning</string>
+  <string name="morphe_misc_section_inbox_chat_title">Inkorg och chatt</string>
   <string name="morphe_misc_section_links_title">Länkar</string>
+  <string name="morphe_misc_section_morphe_title">Morphe</string>
   <string name="morphe_misc_section_privacy_title">Integritet</string>
   <string name="morphe_misc_section_sharing_title">Delning</string>
-  <string name="morphe_misc_section_chat_title">Chatt</string>
   <string name="morphe_navigation_screen_title">Navigering</string>
   <string name="morphe_navigation_screen_summary">Navigeringsfält, toppfält och sidofält</string>
   <string name="morphe_navigation_bar_category_behavior">Beteende</string>
   <string name="morphe_navigation_bar_style_screen_title">Fältstil</string>
+  <string name="morphe_navigation_section_top_bar_title">Översta fältet</string>
   <string name="morphe_posts_screen_title">Inlägg</string>
-  <string name="morphe_posts_screen_summary">Knappar, gester och läsning</string>
+  <string name="morphe_posts_screen_summary">Knappar, gester, kontroller och läsning</string>
   <string name="morphe_posts_section_buttons_title">Knappar</string>
-  <string name="morphe_posts_section_gestures_title">Gester</string>
-  <string name="morphe_posts_section_post_page_title">Inläggssida</string>
+  <string name="morphe_posts_section_gestures_title">Gester och kontroller</string>
   <string name="morphe_posts_section_reading_title">Läsning</string>
   <string name="reddit_privacy_policy">Reddits integritetspolicy</string>
   <!-- misc.sharecontent.sharePostContentPatch -->

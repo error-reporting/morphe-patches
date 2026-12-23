@@ -107,6 +107,9 @@ Second \"item\" text"</string>
   <!-- layout.bottombar.highContrastNavigationButtonsPatch -->
   <string name="morphe_high_contrast_navigation_buttons_title">Tombol kontras tinggi</string>
   <string name="morphe_high_contrast_navigation_buttons_summary">Menampilkan tombol navigasi yang tidak dipilih dan tab atas dalam warna hitam pada mode terang dan putih pada mode gelap, alih-alih abu-abu</string>
+  <!-- layout.bottombar.navigationIconSizePatch -->
+  <string name="morphe_navigation_icon_size_title">Ukuran ikon</string>
+  <string name="morphe_navigation_icon_size_summary">Ukuran ikon tombol di bilah navigasi</string>
   <!-- layout.bottombar.navigationLabelSizePatch -->
   <string name="morphe_navigation_label_size_title">Ukuran label</string>
   <string name="morphe_navigation_label_size_summary">Ukuran teks nama tombol di bilah navigasi. Nama yang tidak muat akan diakhiri dengan \"…\"</string>
@@ -374,6 +377,9 @@ Second \"item\" text"</string>
   <!-- layout.peoplealsosearchfor.hidePeopleAlsoSearchForSectionPatch -->
   <string name="morphe_hide_people_also_search_for_section_title">Sembunyikan bagian \'Orang juga mencari\'</string>
   <string name="morphe_hide_people_also_search_for_section_summary">Menyembunyikan bagian \'Orang juga mencari\' dari hasil pencarian</string>
+  <!-- layout.pinnedposts.hidePinnedPostsPatch -->
+  <string name="morphe_hide_pinned_posts_title">Sembunyikan postingan yang disematkan</string>
+  <string name="morphe_hide_pinned_posts_summary">Menyembunyikan postingan yang disematkan di feed subreddit</string>
   <!-- layout.playbackspeed.videoPlaybackSpeedPatch -->
   <string name="morphe_video_playback_speed_controls_title">Kecepatan pemutaran video</string>
   <string name="morphe_video_playback_speed_controls_summary">Menambahkan kontrol kecepatan pemutaran Reddit (0,5× hingga 2×) ke pemutar video layar penuh</string>
@@ -466,6 +472,10 @@ Second \"item\" text"</string>
   <string name="morphe_hide_reddit_pro_shelf_title">Sembunyikan rak \'Reddit Pro\'</string>
   <string name="morphe_hide_resources_shelf_title">Sembunyikan rak Sumber Daya</string>
   <string name="morphe_hide_start_a_community_shelf_title">Sembunyikan rak \'Mulai komunitas\'</string>
+  <!-- layout.sidebar.recentlyVisitedLimitPatch -->
+  <string name="morphe_recently_visited_limit_title">Batas komunitas yang baru dikunjungi</string>
+  <string name="morphe_recently_visited_limit_summary">Pilih berapa banyak komunitas yang akan disimpan (%1$s–%2$s). Jika kamu menurunkan batasnya, Reddit menghapus entri yang lebih lama saat kamu mengunjungi sebuah komunitas lagi</string>
+  <string name="morphe_recently_visited_limit_invalid">Masukkan bilangan bulat dari %1$s hingga %2$s</string>
   <!-- layout.sidebar.settingsInSidebarPatch -->
   <string name="morphe_settings_in_sidebar_title">Tampilkan setelan Morphe</string>
   <string name="morphe_settings_in_sidebar_summary">Menampilkan setelan Morphe di bagian atas sidebar</string>
@@ -780,7 +790,8 @@ Ini tidak dapat dimatikan di dalam aplikasi. Hanya menghapus data aplikasi yang 
   <string name="morphe_screen_sidebar_title">Sidebar</string>
   <string name="morphe_screen_filters_title">Filter</string>
   <string name="morphe_about_summary">Versi tambalan dan tautan resmi</string>
-  <string name="morphe_ads_screen_summary">Iklan feed dan komentar</string>
+  <string name="morphe_ads_and_filters_screen_title">Iklan dan filter</string>
+  <string name="morphe_ads_screen_summary">Iklan, filter konten, postingan yang dilihat, dan filter kata kunci</string>
   <string name="morphe_app_downgrade_dialog_message">"Instalasi Reddit ini diturunkan versinya dari &lt;b&gt;%1$s&lt;/b&gt; ke &lt;b&gt;%2$s&lt;/b&gt;
 &lt;br/&gt;&lt;br/&gt;
 Data aplikasi dari versi yang lebih baru tidak berfungsi dengan versi yang lebih lama dan aplikasi mungkin tidak berjalan dengan benar.
@@ -789,10 +800,14 @@ Untuk menggunakan versi yang lebih lama, Anda harus &lt;b&gt;mencopot pemasangan
   <string name="morphe_app_downgrade_dialog_open_app_info">Buka info aplikasi</string>
   <string name="morphe_app_downgrade_dialog_title">Penurunan versi tidak didukung</string>
   <string name="morphe_comments_screen_title">Komentar</string>
-  <string name="morphe_comments_screen_summary">Bot, flair, penggabungan dan garis indentasi</string>
+  <string name="morphe_comments_screen_summary">Bot, flair, garis indentasi, penciutan, dan membalas</string>
+  <string name="morphe_comments_section_collapsing_title">Penciutan</string>
+  <string name="morphe_comments_section_display_title">Tampilan</string>
+  <string name="morphe_comments_section_replying_title">Membalas</string>
   <string name="morphe_feed_screen_title">Feed</string>
-  <string name="morphe_feed_screen_summary">Tab Beranda, refresh, tampilan, rak, filter dan pencarian</string>
-  <string name="morphe_feed_section_display_title">Tampilan</string>
+  <string name="morphe_feed_screen_summary">Tab beranda, refresh, tata letak, kartu postingan, rak, dan pencarian</string>
+  <string name="morphe_feed_section_layout_title">Tata letak</string>
+  <string name="morphe_feed_section_post_card_title">Kartu postingan</string>
   <string name="morphe_feed_section_refresh_title">Refresh dan pengguliran</string>
   <string name="morphe_feed_section_search_title">Telusuri</string>
   <string name="morphe_feed_section_shelves_title">Rak dan sorotan</string>
@@ -808,21 +823,21 @@ Untuk menggunakan versi yang lebih lama, Anda harus &lt;b&gt;mencopot pemasangan
   <string name="morphe_media_screen_summary">Penampil media, video dan unduhan</string>
   <string name="morphe_media_section_downloads_title">Unduhan</string>
   <string name="morphe_media_section_video_title">Video</string>
-  <string name="morphe_misc_screen_summary">Impor/ekspor, bahasa, tautan, berbagi, privasi dan debugging</string>
-  <string name="morphe_misc_section_inbox_title">Kotak masuk</string>
+  <string name="morphe_misc_screen_summary">Pengaturan, kotak masuk, obrolan, tautan, berbagi, privasi dan debugging</string>
+  <string name="morphe_misc_section_inbox_chat_title">Kotak masuk dan obrolan</string>
   <string name="morphe_misc_section_links_title">Tautan</string>
+  <string name="morphe_misc_section_morphe_title">Morphe</string>
   <string name="morphe_misc_section_privacy_title">Privasi</string>
   <string name="morphe_misc_section_sharing_title">Berbagi</string>
-  <string name="morphe_misc_section_chat_title">Obrolan</string>
   <string name="morphe_navigation_screen_title">Navigasi</string>
   <string name="morphe_navigation_screen_summary">Bilah navigasi, bilah atas dan bilah sisi</string>
   <string name="morphe_navigation_bar_category_behavior">Perilaku</string>
   <string name="morphe_navigation_bar_style_screen_title">Gaya bar</string>
+  <string name="morphe_navigation_section_top_bar_title">Bilah atas</string>
   <string name="morphe_posts_screen_title">Postingan</string>
-  <string name="morphe_posts_screen_summary">Tombol, gestur dan pembacaan</string>
+  <string name="morphe_posts_screen_summary">Tombol, gestur, kontrol dan membaca</string>
   <string name="morphe_posts_section_buttons_title">Tombol</string>
-  <string name="morphe_posts_section_gestures_title">Gestur</string>
-  <string name="morphe_posts_section_post_page_title">Halaman postingan</string>
+  <string name="morphe_posts_section_gestures_title">Gestur dan kontrol</string>
   <string name="morphe_posts_section_reading_title">Pembacaan</string>
   <string name="reddit_privacy_policy">Kebijakan privasi Reddit</string>
   <!-- misc.sharecontent.sharePostContentPatch -->

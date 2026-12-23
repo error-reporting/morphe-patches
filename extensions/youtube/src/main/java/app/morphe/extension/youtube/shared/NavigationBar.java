@@ -37,12 +37,12 @@ import app.morphe.extension.shared.ResourceType;
 import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.patches.components.ContextInterface;
-import app.morphe.extension.shared.spoof.SpoofAppVersionPatch;
+import app.morphe.extension.shared.ui.AfterDetached;
 import app.morphe.extension.youtube.patches.ClassicSubscriptionsLayoutPatch;
 import app.morphe.extension.youtube.patches.UnwatchedVideosButton;
-import app.morphe.extension.youtube.patches.VersionCheckPatch;
 import app.morphe.extension.youtube.patches.ghostplay.GhostPlayPatch;
 import app.morphe.extension.youtube.patches.ghostplay.GhostPlayToolbarButton;
+import app.morphe.extension.youtube.patches.spoof.SpoofAppVersionPatch;
 import app.morphe.extension.youtube.settings.Settings;
 
 @SuppressWarnings("unused")
@@ -297,11 +297,7 @@ public final class NavigationBar {
     private static volatile WeakReference<View> previousPageBackButtonRef = new WeakReference<>(null);
 
     private static final View.OnAttachStateChangeListener previousPageBackButtonRemovedListener =
-            new View.OnAttachStateChangeListener() {
-                @Override
-                public void onViewAttachedToWindow(@NonNull View view) {
-                }
-
+            new AfterDetached() {
                 @Override
                 public void onViewDetachedFromWindow(@NonNull View view) {
                     view.removeOnAttachStateChangeListener(this);
@@ -865,7 +861,7 @@ public final class NavigationBar {
      * Custom cairo notification filled icon to fix unpatched app missing resource.
      */
     private static final int fillBellCairoBlack = ResourceUtils.getIdentifier(ResourceType.DRAWABLE,
-            VersionCheckPatch.IS_20_31_OR_GREATER && !SpoofAppVersionPatch.isSpoofingToLessThan("20.31.00")
+            SpoofAppVersionPatch.HAS_EXPERIMENTAL_ICONS
                     ? "yt_fill_experimental_bell_vd_theme_24"
                     : "morphe_fill_bell_cairo_black_24"
     );
@@ -909,6 +905,14 @@ public final class NavigationBar {
          */
         WATCH_LATER("WATCH_LATER", "WATCH_LATER_FILLED", "WATCH_LATER_CAIRO"),
         /**
+         * Only shown when 'Show Downloads' is turned on.
+         */
+        DOWNLOADS("OFFLINE_DOWNLOAD", "OFFLINE_DOWNLOAD_CAIRO"),
+        /**
+         * Only shown when 'Show History' is turned on.
+         */
+        HISTORY("WATCH_HISTORY", "WATCH_HISTORY_CAIRO"),
+        /**
          * Only shown when 'Show Series in navigation bar' is turned on.
          */
         SERIES("PLAYLISTS"),
@@ -947,7 +951,8 @@ public final class NavigationBar {
          */
         boolean closesSearch() {
             return this == HOME || this == SHORTS || this == SUBSCRIPTIONS
-                    || this == NOTIFICATIONS || this == SERIES || this == WATCH_LATER || this == LIBRARY;
+                    || this == NOTIFICATIONS || this == SERIES || this == WATCH_LATER
+                    || this == DOWNLOADS || this == HISTORY || this == LIBRARY;
         }
 
         /**
