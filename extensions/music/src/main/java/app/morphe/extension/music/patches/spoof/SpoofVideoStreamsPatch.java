@@ -20,7 +20,7 @@ public class SpoofVideoStreamsPatch {
 
     private static final List<ClientType> AVAILABLE_CLIENTS = List.of(
             ClientType.TV_SABR,
-            ClientType.VISIONOS_1_02,
+            ClientType.VISIONOS_1_06,
             ClientType.ANDROID_MUSIC_NO_SDK,
             ClientType.ANDROID_MUSIC_REEL
             // If not signed in to Android VR, there may be playback issues.
