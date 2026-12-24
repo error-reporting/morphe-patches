@@ -94,7 +94,7 @@ public class SpoofVideoStreamsPatch {
 
     private static volatile Locale localeOverride = AppLanguage.DEFAULT.getLocale();
 
-    private static volatile ClientType preferredClient = ClientType.VISIONOS_1_02;
+    private static volatile ClientType preferredClient = ClientType.VISIONOS_1_06;
 
     private static final String INNERTUBE_PATH = "/youtubei/";
 
