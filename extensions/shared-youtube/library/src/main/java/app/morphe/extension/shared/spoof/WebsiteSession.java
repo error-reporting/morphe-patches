@@ -758,6 +758,7 @@ public final class WebsiteSession {
     @Nullable
     private static WeakReference<WebView> cookieRotationViewRef;
 
+    private static ClientType cookieRotationClient = ClientType.WEB;
     /**
      * {@link SystemClock#elapsedRealtime()} when the cookies were last rotated. Main thread only.
      */
