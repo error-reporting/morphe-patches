@@ -329,7 +329,7 @@ Second \"item\" text"</string>
   <string name="morphe_video_bookmarks_library_button_title">ປຸ່ມສະແດງບຸກມາກທັງໝົດ</string>
   <string name="morphe_video_bookmarks_library_button_summary">ແຕະເພື່ອສະແດງບຸກມາກຂອງທຸກວິດີໂອ</string>
   <string name="morphe_video_bookmarks_library_title">ບຸກມາກທັງໝົດ</string>
-  <string name="morphe_video_bookmarks_library_summary">ສະແດງ, ປ່ຽນຊື່ ແລະ ລຶບບຸກມາກຂອງທຸກວິດີໂອ</string>
+  <string name="morphe_video_bookmarks_library_summary">ສະແດງບຸກມາກຂອງທຸກວິດີໂອ. ແຕະ and ກົດຄ້າງທີ່ບຸກມາກເພື່ອປ່ຽນຊື່ ຫຼື ລຶບມັນ, ຫຼື ແຕະທີ່ວິດີໂອເພື່ອລຶບທຸກບຸກມາກຂອງວິດີໂອນັ້ນ</string>
   <string name="morphe_video_bookmarks_title">ບຸກມາກ</string>
   <string name="morphe_video_bookmarks_search_hint">ຄົ້ນຫາວິດີໂອ ແລະ ບຸກມາກ</string>
   <string name="morphe_video_bookmarks_empty">ຍັງບໍ່ມີບຸກມາກ. ແຕະປຸ່ມບຸກມາກໃນເຄື່ອງຫຼິ້ນວິດີໂອເພື່ອບຸກມາກເວລາປັດຈຸບັນ</string>
@@ -338,6 +338,7 @@ Second \"item\" text"</string>
   <string name="morphe_video_bookmarks_already_added">ໄດ້ບຸກມາກໄວ້ແລ້ວທີ່ %s</string>
   <string name="morphe_video_bookmarks_label_hint">ຊື່ບຸກມາກ</string>
   <string name="morphe_video_bookmarks_delete">ລົບ</string>
+  <string name="morphe_video_bookmarks_delete_all_confirm">ລຶບທຸກບຸກມາກຂອງວິດີໂອນີ້ (%s) ຫຼື ບໍ່?</string>
   <!-- interaction.nativeplaylistqueue.nativePlaylistQueuePatch -->
   <string name="morphe_native_playlist_queue_clear">ລ້າງຄິວ</string>
   <string name="morphe_native_playlist_queue_cleared">ລ້າງຄິວແລ້ວ</string>
@@ -665,6 +666,8 @@ Second \"item\" text"</string>
   <!-- 'Hype' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears on videos uploaded by the logged-in user. -->
   <string name="morphe_hide_hype_button_title">ເຊື່ອງປຸ່ມ Hype</string>
+  <string name="morphe_hide_like_count_title">ເຊື່ອງຈຳນວນການຖືກໃຈ</string>
+  <string name="morphe_hide_like_count_summary">ເຊື່ອງຈຳນວນຂອງການຖືກໃຈ, ແຕ່ບໍ່ເຊື່ອງປຸ່ມຖືກໃຈ</string>
   <string name="morphe_hide_more_button_title">ເຊື່ອງປຸ່ມຕື່ມອີກ</string>
   <!-- 'Promote' should be translated using the same localized wording YouTube displays for the button. -->
   <string name="morphe_hide_promote_button_title">ເຊື່ອງປຸ່ມໂປຣໂມດ</string>
@@ -700,6 +703,9 @@ Second \"item\" text"</string>
   <!-- 'Home' should be translated using the same localized wording YouTube displays for the tab. -->
   <string name="morphe_hide_home_button_title">ເຊື່ອງປຸ່ມໜ້າຫຼັກ</string>
   <!-- 'You' should be translated using the same localized wording YouTube displays for the tab. -->
+  <string name="morphe_you_button">ທ່ານ</string>
+  <string name="morphe_move_you_button_to_toolbar_title">ຍ້າຍປຸ່ມ You ໄປທີ່ແຖບເຄື່ອງມື</string>
+  <string name="morphe_move_you_button_to_toolbar_summary">ສະແດງປຸ່ມ You ໃນແຖບເຄື່ອງມື ແທນທີ່ແຖບນຳທາງ</string>
   <string name="morphe_hide_you_button_title">ເຊື່ອງປຸ່ມ ທ່ານ</string>
   <string name="morphe_hide_you_button_user_dialog_message">"ສິ່ງນີ້ຈະເຊື່ອງປຸ່ມ 'ທ່ານ', ເຊິ່ງໃຊ້ເພື່ອເຂົ້າເຖິງການຕັ້ງຄ່າ.
 
@@ -789,6 +795,8 @@ Second \"item\" text"</string>
   <!-- layout.buttons.overlay.glassPlayerControlButtonsPatch -->
   <string name="morphe_glass_player_control_buttons_title">ພື້ນຫຼັງຂອງຕົວຄວບຄຸມເຄື່ອງຫຼິ້ນແບບແກ້ວ</string>
   <string name="morphe_glass_player_control_buttons_summary">ແຕ້ມພື້ນຫຼັງຂອງປຸ່ມຄວບຄຸມຜູ້ຫຼິ້ນ, ເວລາຂອງວິດີໂອ, ການດຳເນີນການດ່ວນແບບເຕັມຈໍ ແລະ ປຸ່ມຂ້າມຂອງ SponsorBlock ໃຫ້ເປັນແບບແກ້ວຝ້າ. ຮຽກຮ້ອງ Android 12 ຫຼື ຫຼັງຈາກນັ້ນ</string>
+  <string name="morphe_glass_player_control_buttons_edge_title">ຂອບປຸ່ມຄວບຄຸມເຄື່ອງຫຼິ້ນແບບແກ້ວ</string>
+  <string name="morphe_glass_player_control_buttons_edge_summary">ແຕ້ມຂອບແສງອ້ອມແກ້ວຂອງປຸ່ມຄວບຄຸມເຄື່ອງຫຼິ້ນ</string>
   <string name="morphe_glass_player_control_buttons_tint_title">ສີພື້ນຂອງຕົວຄວບຄຸມເຄື່ອງຫຼິ້ນແບບແກ້ວ</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_none">ບໍ່ມີສີພື້ນ</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_blue">ສີນ້ຳເງິນ</string>
@@ -829,8 +837,8 @@ Second \"item\" text"</string>
 ຕ້ອງລະບຸ 'ຄຸກກີ້ຄຳບັນຍາກົດ'"</string>
   <!-- layout.captions.captionsPatch -->
   <string name="morphe_captions_screen_title">ຄຳບັນຍາກຳກັບ</string>
-  <string name="morphe_captions_enabled_title">ໃຊ້ຄຳບັນຍາຍຂອງ Morphe</string>
-  <string name="morphe_captions_enabled_summary">ປິດເພື່ອໃຊ້ການຄວບຄຸມຄຳບັນຍາຍ ແລະ ບົດບັນທຶກທີ່ມີມາໃຫ້ໃນຕົວຂອງ YouTube. ການຕັ້ງຄ່າຂອງທ່ານຖືກບັນທຶກໄວ້ແລ້ວ</string>
+  <string name="morphe_captions_enabled_title">ເປີດໃຊ້ງານຄຸນສົມບັດຄຳບັນຍາກຳຂອງ Morphe</string>
+  <string name="morphe_captions_enabled_summary">ປິດເພື່ອຍົກເລີກຄຸນສົມບັດຄຳບັນຍາກຳທັງໝົດທີ່ເພີ່ມໂດຍ Morphe</string>
   <string name="morphe_captions_advanced_title">ຂັ້ນສູງ</string>
   <string name="morphe_captions_advanced_summary">ຕົວເລືອກຄຸກກີ້ ແລະ ບົດບັນທຶກ</string>
   <string name="morphe_captions_languages_title">ພາສາ ແລະ ການແປ</string>
@@ -991,6 +999,8 @@ Second \"item\" text"</string>
   <!-- layout.captions.copyTranscriptPatch -->
   <string name="morphe_captions_in_pip_title">ຄຳບັນຍາຍໃນໂໝດຮູບພາບໃນຮູບພາບ</string>
   <string name="morphe_captions_in_miniplayer_title">ຄຳບັນຍາຍໃນເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍ</string>
+  <string name="morphe_hide_captions_on_fullscreen_drag_title">ເຊື່ອງຄຳບັນຍາຍເມື່ອລາກໃນໜ້າຈໍເຕັມ</string>
+  <string name="morphe_hide_captions_on_fullscreen_drag_summary">ດຶງລົງເລັກນ້ອຍໃນໜ້າຈໍເຕັມເພື່ອເຊື່ອງຄຳບັນຍາຍ ຈົນກວ່າທ່ານຈະປ່ອຍ</string>
   <string name="morphe_captions_about_export_title">ການສົ່ງອອກບົດບັນທຶກ</string>
   <string name="morphe_captions_about_export_summary">"ເປີດໃຊ້ງານ \"ຄັດລອກບົດບັນທຶກ\" ພາຍໃຕ້ ຕັ້ງຄ່າຂັ້ນສູງ, ຈາກນັ້ນເປີດແຜງບົດບັນທຶກຂອງວິດີໂອ. ການຄັດລອກຈະນຳຂໍ້ຄວາມໄປໄວ້ໃນຄລິບບອດ; ການສົ່ງອອກຈະບັນທຶກເປັນໄຟລ໌ TXT, SRT ຫຼື WebVTT ໂດຍໃຊ້ຕົວເລືອກເອກະສານຂອງ Android.
 
@@ -1246,6 +1256,9 @@ Second \"item\" text"</string>
   <string name="morphe_queue_type_entry_2">ຄິວພື້ນຖານ</string>
   <string name="morphe_queue_type_entry_3">ຄິວ Morphe</string>
   <string name="morphe_queue_type_entry_4">ຄິວ Morphe ຝັ່ງລູກຄ້າ</string>
+  <!-- layout.font.restoreOldYouTubeFontPatch -->
+  <string name="morphe_restore_old_youtube_font_title">ກູ້ຄືນຕົວອັກສອນ YouTube ແບບເກົ່າ</string>
+  <string name="morphe_restore_old_youtube_font_summary">ໃຊ້ຕົວອັກສອນ YouTube ກ່ອນໜ້ານີ້ ແທນທີ່ຕົວອັກສອນ YouTube Marquee ໃໝ່</string>
   <!-- layout.formfactor.changeFormFactorPatch -->
   <string name="morphe_change_form_factor_title">ຮູບແບບອຸປະກອນ</string>
   <string name="morphe_change_form_factor_ai_hint">ເຮັດໃຫ້ແອັບເບິ່ງຄືກັບເວີຊັນແທັບເລັດ, ທີວີ ຫຼື ລົດ</string>
@@ -1793,6 +1806,7 @@ Second \"item\" text"</string>
   <string name="morphe_disable_sign_in_to_tv_popup_title">ປິດປັອບອັບ \'ລົງຊື່ເຂົ້າໃຊ້ໃນ TV\'</string>
   <!-- layout.hide.time.hideTimestampPatch -->
   <string name="morphe_hide_timestamp_title">ເຊື່ອງປະທັບເວລາຂອງວິດີໂອ</string>
+  <!-- layout.liquidglass.liquidGlassPatch -->
   <!-- layout.livechat.liveChatTranslatePatch -->
   <string name="morphe_live_chat_translate_screen_title">ການແປແຊັດສົດ</string>
   <string name="morphe_live_chat_translate_screen_summary">ແປຂໍ້ຄວາມແຊັດສົດ ແລະ ຂໍ້ຄວາມຫຼິ້ນຊ້ຳຂອງແຊັດສົດ</string>
@@ -2052,6 +2066,7 @@ Second \"item\" text"</string>
   <string name="morphe_shorts_player_type_regular_player">ເຄື່ອງຫຼິ້ນປົກກະຕິ</string>
   <string name="morphe_shorts_player_type_regular_player_fullscreen">ເຄື່ອງຫຼິ້ນປົກກະຕິແບບເຕັມຈໍ</string>
   <string name="morphe_shorts_player_type_shorts">ເຄື່ອງຫຼິ້ນ Shorts</string>
+  <!-- layout.shortsseekbar.shortsSeekbarPositionPatch -->
   <!-- layout.snackbar.snackbarPatch -->
   <string name="morphe_snackbar_screen_title">ສະແນັກບາ</string>
   <string name="morphe_snackbar_screen_summary">ເຊື່ອງ snackbars ຫຼື ປ່ຽນສີ ແລະ ຮູບຊົງຂອງພວກມັນ</string>

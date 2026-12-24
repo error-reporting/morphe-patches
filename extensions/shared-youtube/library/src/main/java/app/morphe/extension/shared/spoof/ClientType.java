@@ -266,7 +266,7 @@ public enum ClientType {
             Build.VERSION.RELEASE,
             String.valueOf(Build.VERSION.SDK_INT),
             Build.ID,
-            "20.26.46",
+            "20.10.38",
             null,
             true,
             true,
@@ -424,44 +424,6 @@ public enum ClientType {
             MWEB.requireSABR,
             "Web"
     ),
-    WEB_LIVE(
-            102,
-            "WEB_LIVE_APPS",
-            "",
-            "",
-            "X11",
-            "",
-            "1.20261205.00.00",
-            "DESKTOP",
-            String.format(Locale.ENGLISH, ClientType.DESKTOP_USER_AGENT_FORMAT, ClientType.DEFAULT_CHROME_MAJOR_VERSION),
-            MWEB.canLogin,
-            MWEB.requireLogin,
-            MWEB.supportsMultiAudioTracks,
-            true,
-            MWEB.requireJS,
-            MWEB.requirePoToken,
-            false,
-            "Web Live"
-    ),
-    WEB_LIVE_NO_SABR(
-            102,
-            "WEB_LIVE_APPS",
-            "",
-            "",
-            "Windows NT",
-            "",
-            "1.20261205.00.00",
-            "DESKTOP",
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
-            MWEB.canLogin,
-            MWEB.requireLogin,
-            MWEB.supportsMultiAudioTracks,
-            true,
-            MWEB.requireJS,
-            MWEB.requirePoToken,
-            false,
-            "Web Live No sabr"
-    ),
     /**
      * Video not playable: Kids, Paid, Movie, Private, Age-restricted.
      * AV1 codec not available.
@@ -485,54 +447,7 @@ public enum ClientType {
             false,
             false,
             "visionOS 1.02"
-    ),
-    /**
-     * Video not playable: Paid, Movie, Private, Age-restricted.
-     * AV1 codec available.
-     */
-    TV_SIMPLY_NO_AUTH(
-            TV_SIMPLY.id,
-            TV_SIMPLY.clientName,
-            TV_SABR.deviceMake,
-            TV_SABR.deviceModel,
-            TV_SABR.osName,
-            TV_SABR.osVersion,
-            TV_SIMPLY.clientVersion,
-            TV_SABR.clientPlatform,
-            TV_SABR.userAgent,
-            false,
-            // This client requires a PoToken for logout.
-            TV_SIMPLY.requireLogin,
-            TV_SABR.supportsMultiAudioTracks,
-            TV_SABR.supportsVRImmersiveMode,
-            TV_SABR.requireJS,
-            TV_SIMPLY.requirePoToken,
-            TV_SIMPLY.requireSABR,
-            "TV Simply No auth"
-    ),
-    /**
-     * Video not playable: Paid, Movie, Private, Age-restricted, Live stream.
-     * VP9 and AV1 codec not available.
-     */
-    IOS_PRODUCER(
-            92,
-            "IOS_PRODUCER",
-            "Apple",
-            "iPhone16,2",
-            "iPhone",
-            "18.3.2.22D82",
-            "0.152.945",
-            null,
-            "com.google.ios.youtubeproducer/0.152.945 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X; en_US)",
-            false,
-            false,
-            true,
-            false,
-            false,
-            false,
-            false,
-            "Ios Producer"
-        );
+    );
 
     /**
      * YouTube
@@ -724,8 +639,8 @@ public enum ClientType {
         if (!isWebClient()) {
             return userAgent;
         }
-        String userAgentFormat = this == WEB || this == WEB_LIVE ? DESKTOP_USER_AGENT_FORMAT : WEB_USER_AGENT_FORMAT;
-        String browserVersion = this == WEB || this == WEB_LIVE ? WebsiteVersions.EDGE : WebsiteVersions.WEBVIEW;
+        String userAgentFormat = this == WEB ? DESKTOP_USER_AGENT_FORMAT : WEB_USER_AGENT_FORMAT;
+        String browserVersion = this == WEB ? WebsiteVersions.EDGE : WebsiteVersions.WEBVIEW;
         if (!browserVersion.isEmpty()) {
             return String.format(Locale.ENGLISH, userAgentFormat,
                     browserVersion.substring(0, browserVersion.indexOf('.')));
@@ -842,14 +757,14 @@ public enum ClientType {
      * (see {@link WebsiteSignIn}), and its PoTokens are made by the website (see {@link WebsiteSession}).
      */
     public boolean isWebClient() {
-        return this == MWEB || this == WEB || this == WEB_LIVE;
+        return this == MWEB || this == WEB;
     }
 
     /**
      * The origin of the website of a web client: the mobile website, or the desktop website for {@code WEB}.
      */
     public String getWebsiteOrigin() {
-        return this == WEB || this == WEB_LIVE ? DESKTOP_WEBSITE_ORIGIN : WebsiteSignIn.MOBILE_ORIGIN;
+        return this == WEB ? DESKTOP_WEBSITE_ORIGIN : WebsiteSignIn.MOBILE_ORIGIN;
     }
 
     /**

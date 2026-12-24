@@ -329,7 +329,7 @@ Second \"item\" text"</string>
   <string name="morphe_video_bookmarks_library_button_title">Prikaži dugme за све обележиваче</string>
   <string name="morphe_video_bookmarks_library_button_summary">Запршите да прикажете обележиваче свих видео записа</string>
   <string name="morphe_video_bookmarks_library_title">Сви обележивачи</string>
-  <string name="morphe_video_bookmarks_library_summary">Прикажите, преименујте и обришите обележиваче свих видео записа</string>
+  <string name="morphe_video_bookmarks_library_summary">Прикажи обележваче за све видео записе. Додирните и задржите обележвача да бисте га преименовали или обрисали, или видео запис да бисте обрисали све његове обележваче</string>
   <string name="morphe_video_bookmarks_title">Обележивачи</string>
   <string name="morphe_video_bookmarks_search_hint">Претрага видео записа и обележивача</string>
   <string name="morphe_video_bookmarks_empty">Још увек нема обележивача. Запршите dugme за обележивање у видео плејеру да обележите тренутно време</string>
@@ -338,6 +338,7 @@ Second \"item\" text"</string>
   <string name="morphe_video_bookmarks_already_added">Већ је обележено на %s</string>
   <string name="morphe_video_bookmarks_label_hint">Назив обележвача</string>
   <string name="morphe_video_bookmarks_delete">Обриши</string>
+  <string name="morphe_video_bookmarks_delete_all_confirm">Обриши све обележваче овог видео записа (%s)?</string>
   <!-- interaction.nativeplaylistqueue.nativePlaylistQueuePatch -->
   <string name="morphe_native_playlist_queue_clear">Очисти ред</string>
   <string name="morphe_native_playlist_queue_cleared">Ред је очишћен</string>
@@ -666,6 +667,8 @@ Second \"item\" text"</string>
   <!-- 'Hype' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears on videos uploaded by the logged-in user. -->
   <string name="morphe_hide_hype_button_title">Сакриј дугме „Хип”</string>
+  <string name="morphe_hide_like_count_title">Сакриј број лајкова</string>
+  <string name="morphe_hide_like_count_summary">Сакрива број лајкова, али не и дугме Like</string>
   <string name="morphe_hide_more_button_title">Сакриј дугме „Више”</string>
   <!-- 'Promote' should be translated using the same localized wording YouTube displays for the button. -->
   <string name="morphe_hide_promote_button_title">Сакриј дугме „Промовиши”</string>
@@ -701,6 +704,9 @@ Second \"item\" text"</string>
   <!-- 'Home' should be translated using the same localized wording YouTube displays for the tab. -->
   <string name="morphe_hide_home_button_title">Сакриј дугме „Насловна страна“</string>
   <!-- 'You' should be translated using the same localized wording YouTube displays for the tab. -->
+  <string name="morphe_you_button">Ви</string>
+  <string name="morphe_move_you_button_to_toolbar_title">Помери dugme „Ви” у алтбар</string>
+  <string name="morphe_move_you_button_to_toolbar_summary">Приказује dugme „Ви” у алтбару уместо у навигационој траци</string>
   <string name="morphe_hide_you_button_title">Сакриј дугме „Ви”</string>
   <string name="morphe_hide_you_button_user_dialog_message">"Ово скрива дугме \"Ви\", које се користи за приступ Подешавањима.
 
@@ -790,6 +796,8 @@ Second \"item\" text"</string>
   <!-- layout.buttons.overlay.glassPlayerControlButtonsPatch -->
   <string name="morphe_glass_player_control_buttons_title">Стеклена позадина контрола плејера</string>
   <string name="morphe_glass_player_control_buttons_summary">Црта позадину контролних дугмађа плејера, време видео снимка, брзе акције за пун екран и SponsorBlock дугмад за прескакање као матирано стакло. Захтева Android 12 или новији</string>
+  <string name="morphe_glass_player_control_buttons_edge_title">Ивица стаклених контрола плејера</string>
+  <string name="morphe_glass_player_control_buttons_edge_summary">Црта светлећу ивицу око стакла контрола плејера</string>
   <string name="morphe_glass_player_control_buttons_tint_title">Нијанса стеклених контрола плејера</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_none">Без нијансе</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_blue">Плаво</string>
@@ -830,8 +838,8 @@ Second \"item\" text"</string>
 „Колачићи за титлове” морају бити обезбеђени"</string>
   <!-- layout.captions.captionsPatch -->
   <string name="morphe_captions_screen_title">Титлови</string>
-  <string name="morphe_captions_enabled_title">Користи Morphe титлове</string>
-  <string name="morphe_captions_enabled_summary">Искључите да бисте користили уграђене YouTube титлове и контроле за транскрипт. Ваша подешавања су сачувана</string>
+  <string name="morphe_captions_enabled_title">Омогући Morphe функције за титлове</string>
+  <string name="morphe_captions_enabled_summary">Искључи да онемогучиш све функције за титлове које је додао Morphe</string>
   <string name="morphe_captions_advanced_title">Напредно</string>
   <string name="morphe_captions_advanced_summary">Опције за колачиће и транскрипте</string>
   <string name="morphe_captions_languages_title">Језик и превод</string>
@@ -992,6 +1000,8 @@ Second \"item\" text"</string>
   <!-- layout.captions.copyTranscriptPatch -->
   <string name="morphe_captions_in_pip_title">Титлови у режиму слика-у-слици</string>
   <string name="morphe_captions_in_miniplayer_title">Титлови у миниплејеру</string>
+  <string name="morphe_hide_captions_on_fullscreen_drag_title">Сакриј титлове при вучењу у пуном екрану</string>
+  <string name="morphe_hide_captions_on_fullscreen_drag_summary">Мало повуците надоле у пуном екрану да biste сакрили титлове док не пустите</string>
   <string name="morphe_captions_about_export_title">Извоз транскрипта</string>
   <string name="morphe_captions_about_export_summary">"Омогући опцију Копирај транскрипт у подешавањима Напред, а затим отвори панел транскрипта видео записа. Копирање поставља текст у меморију; Извоз чува TXT, SRT или WebVTT фајлове помоћу Android селектора докумената.
 
@@ -1247,6 +1257,9 @@ Second \"item\" text"</string>
   <string name="morphe_queue_type_entry_2">Системски ред</string>
   <string name="morphe_queue_type_entry_3">Morphe ред</string>
   <string name="morphe_queue_type_entry_4">Morphe ред на страни клијента</string>
+  <!-- layout.font.restoreOldYouTubeFontPatch -->
+  <string name="morphe_restore_old_youtube_font_title">Врати стари YouTube фонт</string>
+  <string name="morphe_restore_old_youtube_font_summary">Користи претходни YouTube фонт уместо новог YouTube Marquee фонда</string>
   <!-- layout.formfactor.changeFormFactorPatch -->
   <string name="morphe_change_form_factor_title">Изглед уређаја</string>
   <string name="morphe_change_form_factor_ai_hint">Учините да апликација изгледа као верзија за таблет, ТВ или аутомобил</string>
@@ -1794,6 +1807,10 @@ Second \"item\" text"</string>
   <string name="morphe_disable_sign_in_to_tv_popup_title">Онемогући искачући прозор „Пријава на ТВ”</string>
   <!-- layout.hide.time.hideTimestampPatch -->
   <string name="morphe_hide_timestamp_title">Сакриј временску ознаку видеа</string>
+  <!-- layout.liquidglass.liquidGlassPatch -->
+  <string name="morphe_liquid_glass_miniplayer_title">Мини-плејер</string>
+  <string name="morphe_liquid_glass_navigation_bar_title">Трака за навигацију</string>
+  <string name="morphe_liquid_glass_studio_section_navigation_bar">Трака за навигацију</string>
   <!-- layout.livechat.liveChatTranslatePatch -->
   <string name="morphe_live_chat_translate_screen_title">Превод ћаскања уживо</string>
   <string name="morphe_live_chat_translate_screen_summary">Преведи поруке ћаскања уживо и поруке из репродукције ћаскања уживо</string>
@@ -2053,6 +2070,7 @@ Second \"item\" text"</string>
   <string name="morphe_shorts_player_type_regular_player">Обичан плејер</string>
   <string name="morphe_shorts_player_type_regular_player_fullscreen">Обичан плејер у режиму целог екрана</string>
   <string name="morphe_shorts_player_type_shorts">Shorts плејер</string>
+  <!-- layout.shortsseekbar.shortsSeekbarPositionPatch -->
   <!-- layout.snackbar.snackbarPatch -->
   <string name="morphe_snackbar_screen_title">Снакбар</string>
   <string name="morphe_snackbar_screen_summary">Сакриј snackbar-ове или промени њихове боје и облик</string>

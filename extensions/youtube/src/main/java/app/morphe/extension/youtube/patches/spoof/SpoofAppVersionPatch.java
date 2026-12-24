@@ -14,7 +14,6 @@ import app.morphe.extension.youtube.patches.VersionCheckPatch;
 @SuppressWarnings("unused")
 public class SpoofAppVersionPatch {
 
-
     /**
      * If the app has the bold icons and player buttons of 20.31, which it does not show
      * while it is spoofed to an older version.

@@ -150,6 +150,17 @@
         <item>MILLISECONDS_12000</item>
     </string-array>
 
+    <!-- misc.spoof.microGStreamSpoofingPatch -->
+    <string-array name="morphe_microg_stream_spoofing_entries">
+        <!-- Local spoofing does not work with YouTube Music. -->
+        <item>@string/morphe_microg_stream_spoofing_entry_1</item>
+        <item>@string/morphe_microg_stream_spoofing_entry_3</item>
+    </string-array>
+    <string-array name="morphe_microg_stream_spoofing_entry_values">
+        <item>DISABLED</item>
+        <item>API</item>
+    </string-array>
+
     <!-- misc.spoof.spoofVideoStreamsPatch -->
     <string-array name="morphe_spoof_video_streams_client_type_entries">
         <item>Android Music Reel</item>
@@ -159,7 +170,7 @@
         <item>Android VR Experimental</item>
         <item>Mobile Web</item>
         <item>TV</item>
-        <item>TV Simply No Auth</item>
+        <item>TV Simply</item>
         <item>visionOS</item>
     </string-array>
     <string-array name="morphe_spoof_video_streams_client_type_entry_values">
@@ -170,7 +181,7 @@
         <item>ANDROID_VR_EXPERIMENTAL</item>
         <item>MWEB</item>
         <item>TV_SABR</item>
-        <item>TV_SIMPLY_NO_AUTH</item>
+        <item>TV_SIMPLY</item>
         <item>VISIONOS_1_02</item>
     </string-array>
 

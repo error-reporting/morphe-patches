@@ -101,8 +101,6 @@ public final class WebsiteSignIn {
 
     private static final WebsiteSignIn DESKTOP = new WebsiteSignIn(ClientType.WEB, DESKTOP_SIGN_IN_URL);
 
-    private static final WebsiteSignIn LIVE_DESKTOP = new WebsiteSignIn(ClientType.WEB_LIVE, DESKTOP_SIGN_IN_URL);
-
     /**
      * The web client of the sign in.
      */
@@ -149,7 +147,7 @@ public final class WebsiteSignIn {
      * @return The sign in of a web client.
      */
     public static WebsiteSignIn of(ClientType client) {
-        return client == ClientType.WEB ? DESKTOP : client == ClientType.WEB_LIVE ? LIVE_DESKTOP : MOBILE;
+        return client == ClientType.WEB ? DESKTOP : MOBILE;
     }
 
     /**
@@ -210,8 +208,8 @@ public final class WebsiteSignIn {
     public Map<String, String> getRequestHeaders() {
         Utils.verifyOffMainThread();
 
-        if (client == ClientType.WEB || client == ClientType.WEB_LIVE) {
-            WebsiteSession.rotateCookiesIfDue(client);
+        if (client == ClientType.WEB) {
+            WebsiteSession.rotateCookiesIfDue();
         }
         String cookies = getCookies();
         String id = getDataSyncId(cookies);

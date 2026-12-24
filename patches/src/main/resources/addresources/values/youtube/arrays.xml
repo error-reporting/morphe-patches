@@ -225,9 +225,20 @@
         <item>OPAQUE</item>
     </string-array>
 
+    <!-- misc.spoof.microGStreamSpoofingPatch -->
+    <string-array name="morphe_microg_stream_spoofing_entries">
+        <item>@string/morphe_microg_stream_spoofing_entry_1</item>
+        <item>@string/morphe_microg_stream_spoofing_entry_2</item>
+        <item>@string/morphe_microg_stream_spoofing_entry_3</item>
+    </string-array>
+    <string-array name="morphe_microg_stream_spoofing_entry_values">
+        <item>DISABLED</item>
+        <item>LOCAL</item>
+        <item>API</item>
+    </string-array>
+
     <!-- misc.spoof.spoofVideoStreamsPatch -->
     <string-array name="morphe_spoof_video_streams_client_type_entries">
-        <item>Web Live</item>
         <item>Android Studio</item>
         <item>Android VR</item>
         <item>Android VR Downgraded</item>
@@ -240,7 +251,6 @@
         <item>Web</item>
     </string-array>
     <string-array name="morphe_spoof_video_streams_client_type_entry_values">
-        <item>WEB_LIVE</item>
         <item>ANDROID_CREATOR</item>
         <item>ANDROID_VR_SABR</item>
         <item>ANDROID_VR_DASH</item>
@@ -255,7 +265,6 @@
     <string-array name="morphe_spoof_video_streams_player_js_variant_entries">
         <item>House Brand</item>
         <item>Phone</item>
-        <item>TV</item>
         <item>TV ES6</item>
         <item>Web</item>
         <item>Web ES6</item>
@@ -264,7 +273,6 @@
     <string-array name="morphe_spoof_video_streams_player_js_variant_entry_values">
         <item>HOUSE_BRAND</item>
         <item>PHONE</item>
-        <item>TV</item>
         <item>TV_ES6</item>
         <item>WEB</item>
         <item>WEB_ES6</item>
@@ -380,20 +388,16 @@
     </string-array><string-array name="morphe_spoof_app_version_target_legacy_20_31_entries">
         <item>@string/morphe_spoof_app_version_target_entry_20_28</item>
         <item>@string/morphe_spoof_app_version_target_entry_20_13</item>
-        <item>@string/morphe_spoof_app_version_target_entry_20_05</item>
     </string-array>
     <string-array name="morphe_spoof_app_version_target_legacy_20_31_entry_values">
         <item>20.28.41</item>
         <item>20.13.41</item>
-        <item>20.05.46</item>
     </string-array>
     <string-array name="morphe_spoof_app_version_target_legacy_20_14_entries">
         <item>@string/morphe_spoof_app_version_target_entry_20_13</item>
-        <item>@string/morphe_spoof_app_version_target_entry_20_05</item>
     </string-array>
     <string-array name="morphe_spoof_app_version_target_legacy_20_14_entry_values">
         <item>20.13.41</item>
-        <item>20.05.46</item>
     </string-array>
 
     <!-- layout.formfactor.changeFormFactorPatch -->

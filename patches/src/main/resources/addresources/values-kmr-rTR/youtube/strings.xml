@@ -329,7 +329,7 @@ Foldera eksportê: %s"</string>
   <string name="morphe_video_bookmarks_library_button_title">Bişkoja Hemû nîşanên nîşan bide</string>
   <string name="morphe_video_bookmarks_library_button_summary">Ji bo nîşandana nîşanên hemû vîdyoyan bitapîne</string>
   <string name="morphe_video_bookmarks_library_title">Hemû nîşan</string>
-  <string name="morphe_video_bookmarks_library_summary">Nîşanên hemû vîdyoyan nîşan bide, navguhertir bike û jêbire</string>
+  <string name="morphe_video_bookmarks_library_summary">Nîşanên hemû vîdyoyan nîşan bide. Ji bo guhertina navê an jêbirina nîşanekê, yan jî ji bo jêbirina hemû nîşanên vîdyoyekê, nîşanê yan vîdyoyê bigire û bihêle</string>
   <string name="morphe_video_bookmarks_title">Nîşan</string>
   <string name="morphe_video_bookmarks_search_hint">Li vîdyo û nîşanan bigere</string>
   <string name="morphe_video_bookmarks_empty">Hêj tu nîşanek tune ne. Ji bo ku we dema niha nîşan bidin, li ser bişka Nîşanê di dildara vîdyoyê de bitikînin</string>
@@ -338,6 +338,7 @@ Foldera eksportê: %s"</string>
   <string name="morphe_video_bookmarks_already_added">Hêj hatibû nîşandan li %s</string>
   <string name="morphe_video_bookmarks_label_hint">Navê nîşanê</string>
   <string name="morphe_video_bookmarks_delete">Jêbirin</string>
+  <string name="morphe_video_bookmarks_delete_all_confirm">Hemû nîşanên vê vîdyoyê (%s) jêbibere?</string>
   <!-- interaction.nativeplaylistqueue.nativePlaylistQueuePatch -->
   <string name="morphe_native_playlist_queue_clear">Rêzê paqij bike</string>
   <string name="morphe_native_playlist_queue_cleared">Rêz hat paqijkirin</string>
@@ -666,6 +667,8 @@ Ji bo rastkirina vê, 'Spoof video streams' çalak bike û 'Default client' bike
   <!-- 'Hype' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears on videos uploaded by the logged-in user. -->
   <string name="morphe_hide_hype_button_title">Butona \'Hype\' veşêrin</string>
+  <string name="morphe_hide_like_count_title">Hejmara \'like\'an veşêre</string>
+  <string name="morphe_hide_like_count_summary">Hejmara \'like\'an veşêre, lê ne bişkoja Like</string>
   <string name="morphe_hide_more_button_title">Bişkoja More veşêre</string>
   <!-- 'Promote' should be translated using the same localized wording YouTube displays for the button. -->
   <string name="morphe_hide_promote_button_title">Bişkoja Promote veşêre</string>
@@ -701,6 +704,9 @@ Ji bo rastkirina vê, 'Spoof video streams' çalak bike û 'Default client' bike
   <!-- 'Home' should be translated using the same localized wording YouTube displays for the tab. -->
   <string name="morphe_hide_home_button_title">Bişkoja Home veşêre</string>
   <!-- 'You' should be translated using the same localized wording YouTube displays for the tab. -->
+  <string name="morphe_you_button">Tu</string>
+  <string name="morphe_move_you_button_to_toolbar_title">Bişka bikeyê \'Tu\' bi toolbarê re</string>
+  <string name="morphe_move_you_button_to_toolbar_summary">Bi şûna şirita navbêryariyê, bikeyê \'Tu\' di toolbarê de nîşan dide</string>
   <string name="morphe_hide_you_button_title">Bişkoja You veşêre</string>
   <string name="morphe_hide_you_button_user_dialog_message">"Ev bişka 'Tu' veşerîne, ku ji bo gihîştina Mîhengên tê bikaranîn.
 
@@ -790,6 +796,8 @@ Ji bo gihîştina Settings, bişka Settings bi vî rengî çalak bike:
   <!-- layout.buttons.overlay.glassPlayerControlButtonsPatch -->
   <string name="morphe_glass_player_control_buttons_title">Paşxana kontrolên lîstikvanê yên camê</string>
   <string name="morphe_glass_player_control_buttons_summary">Paşperê butonên kontrola lîstera, wextê vîdyoyê, çalakiyên xira û butonên derbas kirina SponsorBlock wekî camê şewitandî xêz dike. Android 12 an nûtir pêwîst e</string>
+  <string name="morphe_glass_player_control_buttons_edge_title">Tevê kontrolên lêyerekê yên şûşeyî</string>
+  <string name="morphe_glass_player_control_buttons_edge_summary">Tevê ronahiyê li dora şûşeyê ya kontrolên lêyerekê dikşîne</string>
   <string name="morphe_glass_player_control_buttons_tint_title">Rengê kontrolên lîstikvanê yên camê</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_none">Bê reng</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_blue">Şîn</string>
@@ -830,8 +838,8 @@ Ji bo gihîştina Settings, bişka Settings bi vî rengî çalak bike:
 Divê 'Caption cookies' bêne dayîn."</string>
   <!-- layout.captions.captionsPatch -->
   <string name="morphe_captions_screen_title">Binnivîs</string>
-  <string name="morphe_captions_enabled_title">Captionsên Morphe bikar bîne</string>
-  <string name="morphe_captions_enabled_summary">Ji bo bikaranîna kontrolên captions û transcriptên YouTube-ê yên ava kirî, vegire. Mîhengên te hatin savekirin</string>
+  <string name="morphe_captions_enabled_title">Taybetmendiyên nivîsên Morphe çalak bike</string>
+  <string name="morphe_captions_enabled_summary">Ji bo ku hemû taybetmendiyên nivîsan ên ji aliyê Morphe ve hatine zêdekirin ragihînin, vegire</string>
   <string name="morphe_captions_advanced_title">Pêşketî</string>
   <string name="morphe_captions_advanced_summary">Veçarkên kuşkî û nivîsên axaftinê</string>
   <string name="morphe_captions_languages_title">Ziman û werger</string>
@@ -990,6 +998,8 @@ Discovery tenê ID-ya vîdyoyê dişîne, ne kûkiyên YouTube an agahiyên hesa
   <!-- layout.captions.copyTranscriptPatch -->
   <string name="morphe_captions_in_pip_title">Binnivîs di picture-in-picture de</string>
   <string name="morphe_captions_in_miniplayer_title">Subtitle di miniplayer</string>
+  <string name="morphe_hide_captions_on_fullscreen_drag_title">Captions di ekrana tamê bi kişandinê veşêre</string>
+  <string name="morphe_hide_captions_on_fullscreen_drag_summary">Di ekrana tamê de hinekî xwarê bikşîne da ku captions heta tu berde bike veşerîbin</string>
   <string name="morphe_captions_about_export_title">Eksporta transkrîptê</string>
   <string name="morphe_captions_about_export_summary">"Di beşa Advanced de 'Copy transcript' çalak bike, piştre panela transkrîpta vîdyoyê veke. Copy nivîsê di clipboard-ê de dixe; Export bi karanîna hilbijêra dokümanên Android, TXT, SRT an WebVTT save dike.
 
@@ -1245,6 +1255,9 @@ Guherînên ku tê de hene:
   <string name="morphe_queue_type_entry_2">Rêza xwerû</string>
   <string name="morphe_queue_type_entry_3">Rêza Morphe</string>
   <string name="morphe_queue_type_entry_4">Client side ya rêza Morphe</string>
+  <!-- layout.font.restoreOldYouTubeFontPatch -->
+  <string name="morphe_restore_old_youtube_font_title">Fonta kevn ya YouTube vegerîne</string>
+  <string name="morphe_restore_old_youtube_font_summary">Li şûna fonta nû ya YouTube Marquee, fonta berê ya YouTube bikar tîne</string>
   <!-- layout.formfactor.changeFormFactorPatch -->
   <string name="morphe_change_form_factor_title">Sêwirana cîhazê</string>
   <string name="morphe_change_form_factor_ai_hint">Wîneyê appê wekî versiyona tablet, TV an otomobîlan bike</string>
@@ -1792,6 +1805,10 @@ Ji bo nîşandana menûya 'Audio Track', 'Spoof video streams' biguherîne her c
   <string name="morphe_disable_sign_in_to_tv_popup_title">Popupa \'Sign in to TV\' asteng bike</string>
   <!-- layout.hide.time.hideTimestampPatch -->
   <string name="morphe_hide_timestamp_title">Demê vîdyoyê veşêre</string>
+  <!-- layout.liquidglass.liquidGlassPatch -->
+  <string name="morphe_liquid_glass_miniplayer_title">Minilîstik</string>
+  <string name="morphe_liquid_glass_settings_summary_off">Girtî</string>
+  <string name="morphe_liquid_glass_studio_preview_dark">Tarî</string>
   <!-- layout.livechat.liveChatTranslatePatch -->
   <string name="morphe_live_chat_translate_screen_title">Wergera chatê ya zindî</string>
   <string name="morphe_live_chat_translate_screen_summary">Namên chatê ya zindî û namên replayê ya chatê ya zindî wergerîne</string>
@@ -2051,6 +2068,7 @@ Ji bo nîşandana menûya 'Audio Track', 'Spoof video streams' biguherîne her c
   <string name="morphe_shorts_player_type_regular_player">Lîstikvanê asayî</string>
   <string name="morphe_shorts_player_type_regular_player_fullscreen">Lîstikvanê asayî tam ekran</string>
   <string name="morphe_shorts_player_type_shorts">Lîstikvana Shorts</string>
+  <!-- layout.shortsseekbar.shortsSeekbarPositionPatch -->
   <!-- layout.snackbar.snackbarPatch -->
   <string name="morphe_snackbar_screen_title">Snackbar</string>
   <string name="morphe_snackbar_screen_summary">Snackbaran veşêre an jî reng û şiklê wan biguhere</string>

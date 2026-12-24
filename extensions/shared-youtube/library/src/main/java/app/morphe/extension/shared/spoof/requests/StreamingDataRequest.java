@@ -133,6 +133,12 @@ public class StreamingDataRequest {
      * cannot play waits for the next client.
      */
     public static void prepareClients() {
+        if (GmsCoreSupportPatch.isOnlyOldMicroGInstalled()) {
+            // The app only shows that the new MicroG is required. Connections fail without MicroG,
+            // and the error toasts would cover that message.
+            return;
+        }
+
         ClientType[] clientOrder = clientOrderToUse;
         // The engine starts on its own thread, and the requests below do not delay it.
         for (ClientType client : clientOrder) {
@@ -748,7 +754,7 @@ public class StreamingDataRequest {
             }
             // The desktop website sends the formats of the visitor of the page that made the streaming session,
             // so the formats of this request are the same as the formats of the stream.
-            if (clientType == ClientType.WEB || clientType == ClientType.WEB_LIVE) {
+            if (clientType == ClientType.WEB) {
                 String pageVisitorData = WebsiteSession.getVisitorData(videoId);
                 if (pageVisitorData != null) {
                     visitorId = pageVisitorData;

@@ -60,7 +60,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
-import java.util.LinkedHashSet;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -68,6 +67,7 @@ import app.morphe.extension.shared.innertube.utils.ProtoFields;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.utils.ActivityUtils;
 import app.morphe.extension.shared.utils.DaemonThreads;
+
 /**
  * The streaming session of a video made by the official website of a web client:
  * the mobile website for Mobile Web, and the desktop website for Web.
@@ -173,6 +173,16 @@ public final class WebsiteSession {
      * Result of {@link #LOAD_IN_PAGE_SCRIPT} when the video is loaded, as evaluateJavascript gives it.
      */
     private static final String LOAD_IN_PAGE_RESULT_OK = "\"ok\"";
+
+    /**
+     * Start of the address of the page about unusual traffic, which Google shows instead of the watch page.
+     */
+    private static final String UNUSUAL_TRAFFIC_PAGE = "www.google.com/sorry/";
+
+    /**
+     * Google can block the page of every video for a while, so the user is told once.
+     */
+    private static final AtomicBoolean unusualTrafficShown = new AtomicBoolean();
 
     private static final Pattern VIDEO_ID_PATTERN = Pattern.compile("[\\w-]{11}");
 
@@ -301,9 +311,7 @@ public final class WebsiteSession {
     private static final String ROTATE_COOKIES_PAGE = "<html><body><iframe style=\"display:none\""
             + " src=\"https://accounts.youtube.com/RotateCookiesPage?origin=" + ClientType.WEB.getWebsiteOrigin()
             + "&yt_pid=" + ClientType.WEB.id + "\"></iframe></body></html>";
-    private static final String LIVE_ROTATE_COOKIES_PAGE = "<html><body><iframe style=\"display:none\""
-            + " src=\"https://accounts.youtube.com/RotateCookiesPage?origin=" + ClientType.WEB_LIVE.getWebsiteOrigin()
-            + "&yt_pid=" + ClientType.WEB_LIVE.id + "\"></iframe></body></html>";
+
     /**
      * Cookies of the web sign in that the frame of {@link #ROTATE_COOKIES_PAGE} renews.
      */
@@ -758,7 +766,6 @@ public final class WebsiteSession {
     @Nullable
     private static WeakReference<WebView> cookieRotationViewRef;
 
-    private static ClientType cookieRotationClient = ClientType.WEB;
     /**
      * {@link SystemClock#elapsedRealtime()} when the cookies were last rotated. Main thread only.
      */
@@ -896,7 +903,7 @@ public final class WebsiteSession {
             if (cookieRotationViewRef != null) {
                 WebView v = cookieRotationViewRef.get();
                 if (v != null) {
-                    finishCookieRotation(v, cookieRotationClient, false);
+                    finishCookieRotation(v, false);
                 }
                 cookieRotationViewRef = null;
             }
@@ -910,7 +917,7 @@ public final class WebsiteSession {
      * @param client The web client of the page.
      */
     public static void warmUp(ClientType client) {
-        if (client == ClientType.WEB || client == ClientType.WEB_LIVE) {
+        if (client == ClientType.WEB) {
             rotateCookiesIfDue();
         }
         warmUp(client, 1);
@@ -957,7 +964,7 @@ public final class WebsiteSession {
                                 + " gave no session: " + ex + (keep ? ", the page is kept for the next video" : ""));
                     }
                     addToFreePagesOrClose(page, keep);
-                    if (client == ClientType.WEB || client == ClientType.WEB_LIVE && ex instanceof PageFailedException
+                    if (client == ClientType.WEB && ex instanceof PageFailedException
                             && attempt < MAX_PAGE_ATTEMPTS && page.generation == generation.get()) {
                         warmUp(client, attempt + 1);
                     }
@@ -1127,7 +1134,7 @@ public final class WebsiteSession {
     }
 
     private static String[] getAdRules(ClientType client) {
-        return client == ClientType.WEB || client == ClientType.WEB_LIVE ? DESKTOP_AD_RULES : MOBILE_AD_RULES;
+        return client == ClientType.WEB ? DESKTOP_AD_RULES : MOBILE_AD_RULES;
     }
 
     /**
@@ -1350,38 +1357,25 @@ public final class WebsiteSession {
      * and the cookies were then rotated by the first video, while its page makes the session.
      */
     @SuppressLint("SetJavaScriptEnabled")
-    private static boolean isDesktopCookieClient(ClientType client) {
-        return client == ClientType.WEB || client == ClientType.WEB_LIVE;
-    }
     static void rotateCookiesIfDue() {
-    rotateCookiesIfDue(ClientType.WEB);
-}
-
-@SuppressLint("SetJavaScriptEnabled")
-    static void rotateCookiesIfDue(ClientType client) {
-    if (!isDesktopCookieClient(client)) {
-        return;
-    }
-    Utils.runOnMainThread(() -> {
-        final long start = SystemClock.elapsedRealtime();
-        WebView activeView = cookieRotationViewRef != null ? cookieRotationViewRef.get() : null;
-        if (activeView != null
-                || start - lastCookieRotationTime < ROTATE_COOKIES_INTERVAL_MILLISECONDS
-                || !WebsiteSignIn.of(client).isSignedIn()) {
-            return;
-        }
-        lastCookieRotationTime = start;
-        cookieRotationClient = client;
-        try {
-            WebView webView = new WebView(Utils.getContext());
-            WebViewProfiles.setProfile(webView, client);
-            WebSettings settings = webView.getSettings();
-            settings.setJavaScriptEnabled(true);
-            settings.setLoadsImagesAutomatically(false);
-            settings.setUserAgentString(client.getUserAgent());
-            setDesktopUserAgentMetadata(settings);
-            webView.setVisibility(View.INVISIBLE);
-            webView.setWebViewClient(new WebViewClient() {
+        Utils.runOnMainThread(() -> {
+            final long start = SystemClock.elapsedRealtime();
+            WebView activeView = cookieRotationViewRef != null ? cookieRotationViewRef.get() : null;
+            if (activeView != null || start - lastCookieRotationTime < ROTATE_COOKIES_INTERVAL_MILLISECONDS
+                    || !WebsiteSignIn.of(ClientType.WEB).isSignedIn()) {
+                return;
+            }
+            lastCookieRotationTime = start;
+            try {
+                WebView webView = new WebView(Utils.getContext());
+                WebViewProfiles.setProfile(webView, ClientType.WEB);
+                WebSettings settings = webView.getSettings();
+                settings.setJavaScriptEnabled(true);
+                settings.setLoadsImagesAutomatically(false);
+                settings.setUserAgentString(ClientType.WEB.getUserAgent());
+                setDesktopUserAgentMetadata(settings);
+                webView.setVisibility(View.INVISIBLE);
+                webView.setWebViewClient(new WebViewClient() {
                     @Override
                     public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
                         // All WebViews of the app share the renderer, which Android can stop to free memory.
@@ -1426,97 +1420,61 @@ public final class WebsiteSession {
                         }
                     }
                 });
-            attachToCurrentActivity(webView);
-            cookieRotationViewRef = new WeakReference<>(webView);
+                attachToCurrentActivity(webView);
+                cookieRotationViewRef = new WeakReference<>(webView);
 
-            final String cookiesBefore = getRotatedCookies(client);
-            Logger.printDebug(() -> "Rotating the cookies of " + client
-                    + ", cookies present: " + getRotatedCookieNames(client));
-
-            String pageHtml = client == ClientType.WEB_LIVE
-                    ? LIVE_ROTATE_COOKIES_PAGE
-                    : ROTATE_COOKIES_PAGE;
-            webView.loadDataWithBaseURL(
-                    client.getWebsiteOrigin() + "/", pageHtml, "text/html", "utf-8", null);
-
-            mainHandler.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    if (cookieRotationViewRef == null || cookieRotationViewRef.get() != webView) {
-                        return;
+                String cookiesBefore = getRotatedCookies();
+                Logger.printDebug(() -> "Rotating the cookies of the web sign in, cookies present: "
+                        + getRotatedCookieNames());
+                webView.loadDataWithBaseURL(ClientType.WEB.getWebsiteOrigin() + "/", ROTATE_COOKIES_PAGE,
+                        "text/html", "utf-8", null);
+                mainHandler.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (cookieRotationViewRef == null || cookieRotationViewRef.get() != webView) {
+                            return;
+                        }
+                        final boolean rotated = !cookiesBefore.equals(getRotatedCookies());
+                        if (rotated || SystemClock.elapsedRealtime() - start >= ROTATE_COOKIES_TIMEOUT_MILLISECONDS) {
+                            finishCookieRotation(webView, rotated);
+                        } else {
+                            mainHandler.postDelayed(this, ROTATE_COOKIES_CHECK_INTERVAL_MILLISECONDS);
+                        }
                     }
-                    final boolean rotated = !cookiesBefore.equals(getRotatedCookies(client));
-                    if (rotated || SystemClock.elapsedRealtime() - start >= ROTATE_COOKIES_TIMEOUT_MILLISECONDS) {
-                        finishCookieRotation(webView, client, rotated);
-                    } else {
-                        mainHandler.postDelayed(this, ROTATE_COOKIES_CHECK_INTERVAL_MILLISECONDS);
-                    }
-                }
-            }, ROTATE_COOKIES_CHECK_INTERVAL_MILLISECONDS);
-        } catch (Exception ex) {
-            Logger.printInfo(() -> "Could not rotate the cookies of the web sign in", ex);
-        }
-    });
- }
+                }, ROTATE_COOKIES_CHECK_INTERVAL_MILLISECONDS);
+            } catch (Exception ex) {
+                // WebView is missing or broken.
+                Logger.printInfo(() -> "Could not rotate the cookies of the web sign in", ex);
+            }
+        });
+    }
 
     /**
      * @return The values of the cookies that are rotated, which are never logged.
      */
-private static String getRotatedCookies(ClientType activeClient) {
-    StringBuilder values = new StringBuilder();
-    if (activeClient == ClientType.WEB || activeClient == ClientType.WEB_LIVE) {
-        appendCookiesForClient(values, activeClient);
-    }
-    return values.toString();
-}
-
-private static void appendCookiesForClient(StringBuilder values, ClientType clientType) {
-    WebsiteSignIn signIn = WebsiteSignIn.of(clientType);
-    if (!signIn.isSignedIn()) {
-        return;
-    }
-    String cookies = signIn.getCookies();
-    if (cookies == null || cookies.isEmpty()) {
-        return;
-    }
-    for (String name : ROTATED_COOKIES) {
-        String value = WebsiteSignIn.getCookieValue(cookies, name);
-        if (value != null && !value.isEmpty()) {
-            values.append(value).append(';');
+    private static String getRotatedCookies() {
+        String cookies = WebsiteSignIn.of(ClientType.WEB).getCookies();
+        StringBuilder values = new StringBuilder();
+        for (String name : ROTATED_COOKIES) {
+            values.append(WebsiteSignIn.getCookieValue(cookies, name)).append(';');
         }
+        return values.toString();
     }
-}
+
     /**
- * @return The names of the rotated cookies present across sign-in clients, for the logs.
- */
-private static String getRotatedCookieNames(ClientType activeClient) {
-    Set<String> seen = new LinkedHashSet<>();
-    StringBuilder names = new StringBuilder();
-    if (activeClient == ClientType.WEB || activeClient == ClientType.WEB_LIVE) {
-        appendCookieNamesForClient(names, seen, activeClient);
-    }
-    return names.length() == 0 ? "none" : names.toString();
-}
-
-private static void appendCookieNamesForClient(
-        StringBuilder names,
-        Set<String> seen,
-        ClientType clientType
-) {
-    WebsiteSignIn signIn = WebsiteSignIn.of(clientType);
-    if (!signIn.isSignedIn()) {
-        return;
-    }
-    String cookies = signIn.getCookies();
-    if (cookies == null || cookies.isEmpty()) {
-        return;
-    }
-    for (String name : ROTATED_COOKIES) {
-        if (WebsiteSignIn.getCookieValue(cookies, name) != null && seen.add(name)) {
-            names.append(names.length() == 0 ? "" : ", ").append(name);
+     * @return The names of the cookies that are rotated that the web sign in has, for the logs.
+     */
+    private static String getRotatedCookieNames() {
+        String cookies = WebsiteSignIn.of(ClientType.WEB).getCookies();
+        StringBuilder names = new StringBuilder();
+        for (String name : ROTATED_COOKIES) {
+            if (WebsiteSignIn.getCookieValue(cookies, name) != null) {
+                names.append(names.length() == 0 ? "" : ", ").append(name);
+            }
         }
+        return names.length() == 0 ? "none" : names.toString();
     }
-}
+
     /**
      * @return If a request of the page that rotates the cookies is logged: the requests of the accounts site.
      */
@@ -1754,7 +1712,7 @@ private static void appendCookieNamesForClient(
         Page(int generation, ClientType client) {
             this.generation = generation;
             this.client = client;
-            hookScript = client == ClientType.WEB || client == ClientType.WEB_LIVE ? DESKTOP_PAGE_SCRIPT + HOOK_SCRIPT : HOOK_SCRIPT;
+            hookScript = client == ClientType.WEB ? DESKTOP_PAGE_SCRIPT + HOOK_SCRIPT : HOOK_SCRIPT;
             final boolean rotatingCookies = cookieRotationViewRef != null && cookieRotationViewRef.get() != null;
             final long sinceRotation = SystemClock.elapsedRealtime() - lastCookieRotationTime;
             Logger.printDebug(() -> "Website session: made page " + number + ", client: " + client
@@ -1768,7 +1726,7 @@ private static void appendCookieNamesForClient(
             settings.setMediaPlaybackRequiresUserGesture(false);
             settings.setLoadsImagesAutomatically(false);
             settings.setUserAgentString(client.getUserAgent());
-            if (client == ClientType.WEB || client == ClientType.WEB_LIVE) {
+            if (client == ClientType.WEB) {
                 setDesktopUserAgentMetadata(settings);
             }
             webView.addJavascriptInterface(new Bridge(this), JS_INTERFACE);
@@ -1790,7 +1748,19 @@ private static void appendCookieNamesForClient(
                 public void onPageStarted(WebView v, String url, Bitmap favicon) {
                     // Only the host and the path, since the query can name the account.
                     Uri uri = Uri.parse(url);
-                    Logger.printDebug(() -> "Website session: " + logName() + ": loading " + uri.getHost() + uri.getPath());
+                    String address = uri.getHost() + uri.getPath();
+                    Logger.printDebug(() -> "Website session: " + logName() + ": loading " + address);
+                    CompletableFuture<Session> future = pending;
+                    if (future != null && address.startsWith(UNUSUAL_TRAFFIC_PAGE)) {
+                        // This page has no player, and another page would be blocked as well,
+                        // so the next client is used now, instead of after the timeout.
+                        future.completeExceptionally(new IllegalStateException("Google blocks the page for unusual traffic"));
+                        // The page made while the app starts is not for a video, which can still load in another page.
+                        if (!warmUp && unusualTrafficShown.compareAndSet(false, true)) {
+                            Utils.showToastLong(str("morphe_spoof_video_streams_website_unusual_traffic"));
+                        }
+                        return;
+                    }
                     v.evaluateJavascript(hookScript, null);
                     runScriptlets(v, false);
                 }
@@ -1858,7 +1828,7 @@ private static void appendCookieNamesForClient(
                 @Override
                 public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
                     String url = request.getUrl().toString();
-                    if (client == ClientType.WEB && url.contains(ATTESTATION_REPORT_PATH) || client == ClientType.WEB_LIVE && url.contains(ATTESTATION_REPORT_PATH)) {
+                    if (client == ClientType.WEB && url.contains(ATTESTATION_REPORT_PATH)) {
                         attestationReportSent = true;
                         Logger.printDebug(() -> "Website session: " + logName() + ": attestation report sent,"
                                 + " plays until attested: " + playsUntilAttested);
@@ -2055,7 +2025,7 @@ private static void appendCookieNamesForClient(
                 cookieManager.setCookie(origin, CONSENT_REJECTED_COOKIE);
             }
             webView.loadUrl(origin + WATCH_PATH + Uri.encode(videoId) + WATCH_URL_VERIFIED_PARAMETERS
-                    + (client == ClientType.WEB || client == ClientType.WEB_LIVE ? DESKTOP_THEME_REFRESH_PARAMETER : ""));
+                    + (client == ClientType.WEB ? DESKTOP_THEME_REFRESH_PARAMETER : ""));
         }
 
         /**
@@ -2251,7 +2221,7 @@ private static void appendCookieNamesForClient(
                                 + ": waiting for the PoToken, request PoToken bytes: " + poTokenLength);
                         return;
                     }
-                    if (page.client == ClientType.WEB || page.client == ClientType.WEB_LIVE) {
+                    if (page.client == ClientType.WEB) {
                         if (page.attestationPending && page.unconfirmedSession != null) {
                             // The page plays until the server attests its playback, and its requests are of the
                             // same stream: the session is the one of the request that got the pending status.
@@ -2459,4 +2429,4 @@ private static void appendCookieNamesForClient(
                 Logger.printDebug(() -> "Website session: " + page.logName() + ": " + message);
             }
         }
-  }
+}

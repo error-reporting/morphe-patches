@@ -40,8 +40,6 @@ public final class WebViewProfiles {
      */
     private static final String WEB_PROFILE_NAME = "MorpheWeb";
 
-    private static final String WEB_LIVE_PROFILE_NAME = "MorpheWebLive";
-
     private static final String MULTI_PROFILE_FEATURE = "MULTI_PROFILE";
 
     private static final String SUPPORT_LIBRARY_GLUE_CLASS = "org.chromium.support_lib_glue.SupportLibReflectionUtil";
@@ -118,9 +116,6 @@ public final class WebViewProfiles {
                         "WebViewProviderFactoryBoundaryInterface", "getProfileStore", new Class<?>[0]);
                 InvocationHandler profile = store == null ? null : (InvocationHandler) call(store,
                         "ProfileStoreBoundaryInterface", "getOrCreateProfile",
-                        new Class<?>[]{String.class}, WEB_LIVE_PROFILE_NAME);
-                 call(store,
-                        "ProfileStoreBoundaryInterface", "getOrCreateProfile",
                         new Class<?>[]{String.class}, WEB_PROFILE_NAME);
                 cookieManager = profile == null ? null : (CookieManager) call(profile,
                         "ProfileBoundaryInterface", "getCookieManager", new Class<?>[0]);
@@ -153,7 +148,7 @@ public final class WebViewProfiles {
     @Nullable
     public static CookieManager getCookieManager(ClientType client) {
         try {
-            if (client != ClientType.WEB || client != ClientType.WEB_LIVE) {
+            if (client != ClientType.WEB) {
                 return CookieManager.getInstance();
             }
             CookieManager cookieManager = webCookieManager;
@@ -177,7 +172,7 @@ public final class WebViewProfiles {
      * The storage of the websites of the profile of a web client. Main thread only.
      */
     public static WebStorage getWebStorage(ClientType client) {
-        if (client == ClientType.WEB || client == ClientType.WEB_LIVE) {
+        if (client == ClientType.WEB) {
             findWebProfile();
             InvocationHandler profile = webProfile;
             if (profile != null) {
@@ -200,7 +195,7 @@ public final class WebViewProfiles {
      * Called right after the WebView is made, before it loads anything. Main thread only.
      */
     public static void setProfile(WebView webView, ClientType client) {
-        if (client != ClientType.WEB || client != ClientType.WEB_LIVE) {
+        if (client != ClientType.WEB) {
             return;
         }
         findWebProfile();
@@ -212,13 +207,10 @@ public final class WebViewProfiles {
             InvocationHandler provider = (InvocationHandler) call(factory,
                     "WebViewProviderFactoryBoundaryInterface", "createWebView",
                     new Class<?>[]{WebView.class}, webView);
-             if (provider != null) {
-                call(provider, "WebViewProviderBoundaryInterface", "setProfile",
-                        new Class<?>[]{String.class}, WEB_LIVE_PROFILE_NAME);
-                 
+            if (provider != null) {
                 call(provider, "WebViewProviderBoundaryInterface", "setProfile",
                         new Class<?>[]{String.class}, WEB_PROFILE_NAME);
-              }
+            }
         } catch (Exception ex) {
             Logger.printException(() -> "Could not set the profile of Web", ex);
         }

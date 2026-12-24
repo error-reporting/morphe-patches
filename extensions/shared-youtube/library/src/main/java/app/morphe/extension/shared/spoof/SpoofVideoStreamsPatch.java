@@ -94,7 +94,7 @@ public class SpoofVideoStreamsPatch {
 
     private static volatile Locale localeOverride = AppLanguage.DEFAULT.getLocale();
 
-    private static volatile ClientType preferredClient = ClientType.TV_SIMPLY;
+    private static volatile ClientType preferredClient = ClientType.VISIONOS_1_02;
 
     private static final String INNERTUBE_PATH = "/youtubei/";
 
@@ -720,8 +720,7 @@ public class SpoofVideoStreamsPatch {
             // Only the bodies of these clients are rewritten, so only they are read.
             final boolean clientIsReplaced = ClientType.TV_SABR.clientName.equals(urlClient)
                     || ClientType.MWEB.clientName.equals(urlClient)
-                    || ClientType.WEB.clientName.equals(urlClient)
-                    || ClientType.WEB_LIVE.clientName.equals(urlClient);
+                    || ClientType.WEB.clientName.equals(urlClient);
             if (body != null && clientIsReplaced) {
                 byte[] message = null;
                 try {
@@ -1036,11 +1035,15 @@ public class SpoofVideoStreamsPatch {
      */
     public static String appendSpoofedClient(String videoFormat) {
         try {
-            if (SPOOF_VIDEO_STREAMS && SharedYouTubeSettings.SPOOF_VIDEO_STREAMS_STATS_FOR_NERDS.get()
-                    && Utils.isNotEmpty(videoFormat)) {
-                // Force LTR layout, to match the same LTR video time/length layout YouTube uses for all languages.
-                return "\u202D" + videoFormat + "\u2009(" // u202D = left to right override
-                        + StreamingDataRequest.getPlayerClientName() + ")";
+            if (SharedYouTubeSettings.SPOOF_VIDEO_STREAMS_STATS_FOR_NERDS.get() && Utils.isNotEmpty(videoFormat)) {
+                String spoofing = SPOOF_VIDEO_STREAMS
+                        ? StreamingDataRequest.getPlayerClientName()
+                        : MicroGStreamSpoofingPatch.getStatsForNerds();
+                if (spoofing != null) {
+                    // Force LTR layout, to match the same LTR video time/length layout YouTube uses for all languages.
+                    return "\u202D" + videoFormat + "\u2009(" // u202D = left to right override
+                            + spoofing + ")";
+                }
             }
         } catch (Exception ex) {
             Logger.printException(() -> "appendSpoofedClient failure", ex);

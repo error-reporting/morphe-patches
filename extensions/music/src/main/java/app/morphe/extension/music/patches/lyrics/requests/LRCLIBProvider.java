@@ -8,6 +8,8 @@
 
 package app.morphe.extension.music.patches.lyrics.requests;
 
+import android.os.SystemClock;
+
 import androidx.annotation.Nullable;
 
 import org.json.JSONArray;
@@ -19,6 +21,7 @@ import java.net.HttpURLConnection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 import app.morphe.extension.music.patches.lyrics.model.Lyrics;
 import app.morphe.extension.music.patches.lyrics.model.LyricsLine;
@@ -53,6 +56,61 @@ public final class LRCLIBProvider implements LyricsProvider {
 
     private static final Map<String, String> HEADERS = Map.of("Lrclib-App-Id", APP_ID);
 
+    /** How long to wait after a rate limited request if the response does not say it. */
+    private static final long DEFAULT_RATE_LIMIT_WAIT_MS = 60 * 1000;
+
+    /** {@link SystemClock#elapsedRealtime()} before which nothing is requested. */
+    private static volatile long nextRequestTime;
+
+    private static final class RateLimitedException extends IOException {
+        RateLimitedException() {
+            super("LRCLIB rate limit reached");
+        }
+    }
+
+    /**
+     * Opens a connection, unless LRCLIB rate limits the requests. All lookups share the limit.
+     *
+     * @throws RateLimitedException If rate limited. Returning no result instead would save the track
+     *                              as one that has no lyrics.
+     */
+    private static HttpURLConnection openConnection(String url) throws IOException {
+        if (SystemClock.elapsedRealtime() < nextRequestTime) {
+            throw new RateLimitedException();
+        }
+        HttpURLConnection connection = LyricsRequests.openConnection(url, HEADERS);
+        if (connection.getResponseCode() == Requester.HTTP_STATUS_CODE_TOO_MANY_REQUESTS) {
+            final long waitMs = rateLimitWaitMs(connection);
+            nextRequestTime = SystemClock.elapsedRealtime() + waitMs;
+            connection.disconnect();
+            Logger.printDebug(() -> "LRCLIB rate limit reached, next request in " + waitMs + "ms");
+            throw new RateLimitedException();
+        }
+        return connection;
+    }
+
+    /**
+     * LRCLIB can ban clients that do not wait as long as it asks for, so the wait has no upper limit.
+     * It also asks to add up to 30%, so that clients do not all return at the same time.
+     *
+     * @see <a href="https://lrclib.net/docs">Rate Limiting in the API documentation</a>
+     */
+    private static long rateLimitWaitMs(HttpURLConnection connection) {
+        long waitMs = DEFAULT_RATE_LIMIT_WAIT_MS;
+        String retryAfter = connection.getHeaderField("Retry-After");
+        if (retryAfter != null) {
+            try {
+                final int seconds = Integer.parseInt(retryAfter.trim());
+                if (seconds > 0) {
+                    waitMs = seconds * 1000L;
+                }
+            } catch (NumberFormatException ex) {
+                Logger.printDebug(() -> "LRCLIB sent a Retry-After that is not seconds: " + retryAfter, ex);
+            }
+        }
+        return waitMs + ThreadLocalRandom.current().nextLong(waitMs * 3 / 10 + 1);
+    }
+
     private static int scoreCandidate(JSONObject item, TrackInfo track) {
         String title = item.optString("trackName", "");
         String artist = item.optString("artistName", "");
@@ -78,15 +136,26 @@ public final class LRCLIBProvider implements LyricsProvider {
         // Synced always wins over plain, so a plain exact match only stands when no search
         // result has timings either.
         FetchResult exact = fetchExact(track);
-        final boolean exactFound = exact != null && exact.lyrics() != Lyrics.NOT_FOUND;
+        final boolean exactFound = exact != null && !exact.lyrics().isEmpty();
         if (exactFound && LyricsRequests.syncRank(exact.lyrics()) > 0) {
             return exact;
         }
-        FetchResult searched = fetchSearch(track);
-        if (!exactFound) {
-            return searched;
+        FetchResult searched;
+        try {
+            searched = fetchSearch(track);
+        } catch (RateLimitedException ex) {
+            if (!exactFound) {
+                throw ex;
+            }
+            Logger.printDebug(() -> "Using the exact match without a search", ex);
+            return exact;
         }
-        if (searched != null && searched.lyrics() != Lyrics.NOT_FOUND
+        final boolean searchedFound = searched != null && !searched.lyrics().isEmpty();
+        if (!exactFound) {
+            // An instrumental entry only counts if no other entry has lyrics.
+            return searchedFound || exact == null ? searched : exact;
+        }
+        if (searchedFound
                 && LyricsRequests.syncRank(searched.lyrics()) > LyricsRequests.syncRank(exact.lyrics())) {
             return searched;
         }
@@ -106,7 +175,13 @@ public final class LRCLIBProvider implements LyricsProvider {
 
         String url = baseUrl() + "search?track_name=" + LyricsRequests.encode(track.title())
                 + "&artist_name=" + LyricsRequests.encode(track.artist());
-        HttpURLConnection connection = LyricsRequests.openConnection(url, HEADERS);
+        HttpURLConnection connection;
+        try {
+            connection = openConnection(url);
+        } catch (RateLimitedException ex) {
+            Logger.printDebug(() -> "Could not search for more candidates", ex);
+            return scored;
+        }
         if (connection.getResponseCode() != Requester.HTTP_STATUS_CODE_SUCCESS) {
             return Lyrics.sortScoredByScore(scored);
         }
@@ -178,7 +253,7 @@ public final class LRCLIBProvider implements LyricsProvider {
         String url = baseUrl() + "search?track_name=" + LyricsRequests.encode(track.title())
                 + "&artist_name=" + LyricsRequests.encode(track.artist());
 
-        HttpURLConnection connection = LyricsRequests.openConnection(url, HEADERS);
+        HttpURLConnection connection = openConnection(url);
         if (LyricsRequests.hasFailed(name(), connection)) {
             return null;
         }
@@ -190,7 +265,7 @@ public final class LRCLIBProvider implements LyricsProvider {
         }
 
         FetchResult best = null;
-        int bestRank = -1;
+        int bestRank = -2;
         int bestCombined = -1;
         for (int i = 0; i < resultsLength; i++) {
             JSONObject candidate = results.optJSONObject(i);
@@ -205,10 +280,11 @@ public final class LRCLIBProvider implements LyricsProvider {
                             candidate.optString("artistName", ""),
                             candidate.optInt("duration", 0),
                             candidateLyrics, track);
-                    final int rank = LyricsRequests.syncRank(candidateLyrics);
-                    int trackScore = combined - rank;
-                    // Any synced match beats any plain one; the score only breaks ties
-                    // between results with the same kind of timings.
+                    final int syncRank = LyricsRequests.syncRank(candidateLyrics);
+                    final int rank = candidateLyrics == Lyrics.INSTRUMENTAL ? -1 : syncRank;
+                    int trackScore = combined - syncRank;
+                    // Any synced match beats any plain one, and that beats an instrumental entry.
+                    // The score only breaks ties between results with the same kind of timings.
                     if (trackScore >= LyricsRequests.SOFT_MIN
                             && (rank > bestRank || (rank == bestRank && combined > bestCombined))) {
                         bestRank = rank;
@@ -227,10 +303,8 @@ public final class LRCLIBProvider implements LyricsProvider {
     }
 
     @Nullable
-    private Lyrics toLyrics(JSONObject response) {
-        if (response.optBoolean("instrumental", false)) {
-            return Lyrics.NOT_FOUND;
-        }
+    Lyrics toLyrics(JSONObject response) {
+        boolean instrumental = response.optBoolean("instrumental", false);
 
         final int id = response.optInt("id", -1);
         String sourceUrl = id > 0 ? "https://lrclib.net/tracks/" + id : null;
@@ -244,6 +318,7 @@ public final class LRCLIBProvider implements LyricsProvider {
             if (fromFile != null && !fromFile.isEmpty()) {
                 return fromFile;
             }
+            instrumental |= fromFile == Lyrics.INSTRUMENTAL;
         }
 
         String synced = JsonUtils.findString(response, "syncedLyrics");
@@ -265,12 +340,12 @@ public final class LRCLIBProvider implements LyricsProvider {
             }
         }
 
-        return null;
+        return instrumental ? Lyrics.INSTRUMENTAL : null;
     }
 
     @Nullable
     private JSONObject getJsonObject(String url) throws IOException, JSONException {
-        HttpURLConnection connection = LyricsRequests.openConnection(url, HEADERS);
+        HttpURLConnection connection = openConnection(url);
         final int responseCode = connection.getResponseCode();
         if (responseCode == 404) {
             connection.disconnect();

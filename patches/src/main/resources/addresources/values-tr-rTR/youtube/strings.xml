@@ -329,7 +329,7 @@ Dışa aktarma klasörü: %s"</string>
   <string name="morphe_video_bookmarks_library_button_title">Tüm yer imlerini göster butonunu göster</string>
   <string name="morphe_video_bookmarks_library_button_summary">Tüm videoların yer imlerini göstermek için dokunun</string>
   <string name="morphe_video_bookmarks_library_title">Tüm yer imleri</string>
-  <string name="morphe_video_bookmarks_library_summary">Tüm videoların yer imlerini görüntüleyin, yeniden adlandırın ve silin</string>
+  <string name="morphe_video_bookmarks_library_summary">Tüm videoların yer işaretlerini göster. Bir yer işaretini yeniden adlandırmak veya silmek için, ya da bir videonun tüm yer işaretlerini silmek için videonun üzerine basılı tutun</string>
   <string name="morphe_video_bookmarks_title">Yer imleri</string>
   <string name="morphe_video_bookmarks_search_hint">Videolarda ve yer imlerinde ara</string>
   <string name="morphe_video_bookmarks_empty">Henüz yer imi yok. Mevcut zamanı yer imlerine eklemek için video oynatıcıdaki Yer İmi düğmesine dokunun</string>
@@ -338,6 +338,7 @@ Dışa aktarma klasörü: %s"</string>
   <string name="morphe_video_bookmarks_already_added">%s zamanı zaten yer imlerine eklendi</string>
   <string name="morphe_video_bookmarks_label_hint">Yer imi adı</string>
   <string name="morphe_video_bookmarks_delete">Sil</string>
+  <string name="morphe_video_bookmarks_delete_all_confirm">Bu videonun tüm yer işaretleri (%s) silinsin mi?</string>
   <!-- interaction.nativeplaylistqueue.nativePlaylistQueuePatch -->
   <string name="morphe_native_playlist_queue_clear">Sırayı temizle</string>
   <string name="morphe_native_playlist_queue_cleared">Sıra temizlendi</string>
@@ -666,6 +667,8 @@ Bunu düzeltmek için 'Video akışlarını taklit et' seçeneğini etkinleştir
   <!-- 'Hype' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears on videos uploaded by the logged-in user. -->
   <string name="morphe_hide_hype_button_title">Hype düğmesini gizle</string>
+  <string name="morphe_hide_like_count_title">Beğeni sayısını gizle</string>
+  <string name="morphe_hide_like_count_summary">Beğeni sayısını gizler ancak Beğen butonunu gizlemez</string>
   <string name="morphe_hide_more_button_title">Daha fazla düğmesini gizle</string>
   <!-- 'Promote' should be translated using the same localized wording YouTube displays for the button. -->
   <string name="morphe_hide_promote_button_title">Tanıt düğmesini gizle</string>
@@ -701,6 +704,9 @@ Bunu düzeltmek için 'Video akışlarını taklit et' seçeneğini etkinleştir
   <!-- 'Home' should be translated using the same localized wording YouTube displays for the tab. -->
   <string name="morphe_hide_home_button_title">Ana Sayfa düğmesini gizle</string>
   <!-- 'You' should be translated using the same localized wording YouTube displays for the tab. -->
+  <string name="morphe_you_button">Siz</string>
+  <string name="morphe_move_you_button_to_toolbar_title">Siz butonunu araç çubuğuna taşı</string>
+  <string name="morphe_move_you_button_to_toolbar_summary">Siz butonunu navigasyon çubuğu yerine araç çubuğunda gösterir</string>
   <string name="morphe_hide_you_button_title">Siz düğmesini gizle</string>
   <string name="morphe_hide_you_button_user_dialog_message">"Bu, Ayarlara erişmek için kullanılan 'Siz' düğmesini gizler.
 
@@ -790,6 +796,8 @@ Ayarlara erişmek için, Ayarlar düğmesini şuradan etkinleştirin:
   <!-- layout.buttons.overlay.glassPlayerControlButtonsPatch -->
   <string name="morphe_glass_player_control_buttons_title">Cam oynatıcı kontrolleri arka planı</string>
   <string name="morphe_glass_player_control_buttons_summary">Oynatıcı kontrol düğmelerinin, video süresinin, tam ekran hızlı işlemlerinin ve SponsorBlock atlama düğmelerinin arka planını buzlu cam olarak çizer. Android 12 veya sonrası gereklidir</string>
+  <string name="morphe_glass_player_control_buttons_edge_title">Cam oynatıcı kontroller kenarı</string>
+  <string name="morphe_glass_player_control_buttons_edge_summary">Oynatıcı kontrollerinin camı etrafına ışıklı bir kenarlık çizer</string>
   <string name="morphe_glass_player_control_buttons_tint_title">Cam oynatıcı kontrolleri rengi</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_none">Renk yok</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_blue">Mavi</string>
@@ -830,8 +838,8 @@ Ayarlara erişmek için, Ayarlar düğmesini şuradan etkinleştirin:
 'Altyazı çerezleri' sağlanmalıdır"</string>
   <!-- layout.captions.captionsPatch -->
   <string name="morphe_captions_screen_title">Altyazılar</string>
-  <string name="morphe_captions_enabled_title">Morphe altyazılarını kullan</string>
-  <string name="morphe_captions_enabled_summary">YouTube\'un yerleşik altyazı ve transkript kontrollerini kullanmak için kapatın. Ayarlarınız kaydedildi</string>
+  <string name="morphe_captions_enabled_title">Morphe altyazı özelliklerini etkinleştir</string>
+  <string name="morphe_captions_enabled_summary">Morphe tarafından eklenen tüm altyazı özelliklerini devre dışı bırakmak için kapatın</string>
   <string name="morphe_captions_advanced_title">Gelişmiş</string>
   <string name="morphe_captions_advanced_summary">Çerez ve transkript seçenekleri</string>
   <string name="morphe_captions_languages_title">Dil ve çeviri</string>
@@ -992,6 +1000,8 @@ Keşif; YouTube çerezlerini veya hesap kimlik bilgilerini değil, video kimliğ
   <!-- layout.captions.copyTranscriptPatch -->
   <string name="morphe_captions_in_pip_title">Resim içinde resim modunda altyazılar</string>
   <string name="morphe_captions_in_miniplayer_title">Mini oynatıcıda altyazılar</string>
+  <string name="morphe_hide_captions_on_fullscreen_drag_title">Tam ekranda sürükleyince altyazıları gizle</string>
+  <string name="morphe_hide_captions_on_fullscreen_drag_summary">Bırakana kadar altyazıları gizlemek için tam ekranda hafifçe aşağı çekin</string>
   <string name="morphe_captions_about_export_title">Transkript dışa aktarma</string>
   <string name="morphe_captions_about_export_summary">"Gelişmiş altındaki Transkripti Kopyala seçeneğini etkinleştirin, ardından videonun transkript panelini açın. Kopyala metni panoya yerleştirir; Dışa Aktar ise Android belge seçiciyi kullanarak TXT, SRT veya WebVTT olarak kaydeder.
 
@@ -1247,6 +1257,9 @@ Değişiklikler şunları içerir:
   <string name="morphe_queue_type_entry_2">Yerel sıra</string>
   <string name="morphe_queue_type_entry_3">Morphe sırası</string>
   <string name="morphe_queue_type_entry_4">İstemci taraflı Morphe sırası</string>
+  <!-- layout.font.restoreOldYouTubeFontPatch -->
+  <string name="morphe_restore_old_youtube_font_title">Eski YouTube yazı tipini geri yükle</string>
+  <string name="morphe_restore_old_youtube_font_summary">Yeni YouTube Marquee yazı tipi yerine önceki YouTube yazı tipini kullanır</string>
   <!-- layout.formfactor.changeFormFactorPatch -->
   <string name="morphe_change_form_factor_title">Cihaz düzeni</string>
   <string name="morphe_change_form_factor_ai_hint">Uygulamanın tablet, TV veya araba versiyonu gibi görünmesini sağlayın</string>
@@ -1362,7 +1375,7 @@ Ayarlar → Oynatma (veya Otomatik Oynatma) → Sonraki videoyu otomatik oynat"<
   <string name="morphe_hide_feed_flyout_menu_filter_strings_summary">Gizlenecek açılır menü öğeleri</string>
   <string name="morphe_hide_floating_microphone_button_title">Yüzen mikrofon düğmesini gizle</string>
   <string name="morphe_hide_floating_microphone_button_summary">Arama önerileri ekranının sağ alt köşesindeki yüzen mikrofon düğmesini gizler</string>
-  <string name="morphe_hide_get_premium_button_title">\"Premium\'a geç\" düğmesini gizle</string>
+  <string name="morphe_hide_get_premium_button_title">\"Premium\'a Geçin\" düğmesini gizle</string>
   <string name="morphe_hide_handle_title">Kullanıcı adını gizle</string>
   <string name="morphe_hide_handle_summary">Kanal kullanıcı adınızı \'Sen\' sekmesinde gizler</string>
   <string name="morphe_hide_help_feedback_menu_summary">‘Yardım &amp; geri bildirim’ menüsünü, üç nokta düğmesini kullanırken, örneğin arama sonuçlarında gizler</string>
@@ -1794,6 +1807,14 @@ Sınırlamalar:
   <string name="morphe_disable_sign_in_to_tv_popup_title">\"TV\'ye oturum aç\" penceresini devre dışı bırak</string>
   <!-- layout.hide.time.hideTimestampPatch -->
   <string name="morphe_hide_timestamp_title">Video zaman damgasını gizle</string>
+  <!-- layout.liquidglass.liquidGlassPatch -->
+  <string name="morphe_liquid_glass_miniplayer_title">Mini oynatıcı</string>
+  <string name="morphe_liquid_glass_navigation_bar_title">Gezinme çubuğu</string>
+  <string name="morphe_liquid_glass_settings_summary_off">Kapalı</string>
+  <string name="morphe_liquid_glass_studio_preview_dark">Koyu</string>
+  <string name="morphe_liquid_glass_studio_preview_light">Hafif</string>
+  <string name="morphe_liquid_glass_studio_preview_tab_shorts">Shorts</string>
+  <string name="morphe_liquid_glass_studio_section_navigation_bar">Gezinme çubuğu</string>
   <!-- layout.livechat.liveChatTranslatePatch -->
   <string name="morphe_live_chat_translate_screen_title">Canlı sohbet çevirisi</string>
   <string name="morphe_live_chat_translate_screen_summary">Canlı sohbeti ve sohbet tekrar mesajlarını çevir</string>
@@ -2053,6 +2074,7 @@ Sınırlamalar:
   <string name="morphe_shorts_player_type_regular_player">Normal oynatıcı</string>
   <string name="morphe_shorts_player_type_regular_player_fullscreen">Normal oynatıcı tam ekran</string>
   <string name="morphe_shorts_player_type_shorts">Shorts oynatıcı</string>
+  <!-- layout.shortsseekbar.shortsSeekbarPositionPatch -->
   <!-- layout.snackbar.snackbarPatch -->
   <string name="morphe_snackbar_screen_title">Snackbar</string>
   <string name="morphe_snackbar_screen_summary">Snackbarları gizleyin veya renklerini ve şeklini değiştirin</string>
