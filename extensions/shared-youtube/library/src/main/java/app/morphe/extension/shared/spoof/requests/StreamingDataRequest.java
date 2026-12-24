@@ -734,7 +734,7 @@ public class StreamingDataRequest {
                 }
             }
             // These clients can play videos without the auth header:
-            // TV_SABR, TV_SIMPLY, VISIONOS_1_02.
+            // TV_SABR, TV_SIMPLY, VISIONOS_1_06.
             else {
                 Logger.printDebug(() -> "Do not set auth header: " + clientType + ", videoId: " + videoId);
             }
@@ -900,7 +900,7 @@ public class StreamingDataRequest {
             // and the spoofed client cannot. The server puts some visitor ids in an A/B test whose streams
             // need the answer, and playback can then stop after about a minute. The urls of their streams
             // have 'pcm2=yes', which is signed and cannot be changed, so another visitor id is used instead.
-            if (clientType.clientName.equals(ClientType.VISIONOS_1_02.clientName)) {
+            if (clientType.clientName.equals(ClientType.VISIONOS_1_06.clientName)) {
                 for (Format format : streamingData.getAdaptiveFormatsList()) {
                     if ("yes".equals(Uri.parse(format.getUrl()).getQueryParameter("pcm2"))) {
                         Logger.printDebug(() -> "Visitor id is in the attestation A/B test: " + clientType
