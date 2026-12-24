@@ -242,7 +242,7 @@ public enum ClientType {
             "16",
             "36",
             "BD3A.251005.003.W3",
-            "26.10.000",
+            "26.30.000",
             null,
             true,
             true,
@@ -266,7 +266,7 @@ public enum ClientType {
             Build.VERSION.RELEASE,
             String.valueOf(Build.VERSION.SDK_INT),
             Build.ID,
-            "20.10.38",
+            "20.26.46",
             null,
             true,
             true,
@@ -334,7 +334,7 @@ public enum ClientType {
             TV_SABR.id,
             TV_SABR.clientName,
             "Samsung",
-            "SmartTV",
+            "UKS9800",
             "Tizen",
             "2.4.0",
             "5.20150304",
@@ -429,16 +429,16 @@ public enum ClientType {
      * AV1 codec not available.
      * May stop working at any time.
      */
-    VISIONOS_1_02(
+    VISIONOS_1_06(
             101,
             "VISIONOS",
             "Apple",
             "RealityDevice14,1",
             "visionOS",
-            "26.6.1",
-            "1.02",
+            "27.2",
+            "1.06",
             null,
-            "com.google.visionosyoutube/1.02 (RealityDevice14,1; U; CPU visionOS 26_6_1 like Mac OS X; en_US) gzip",
+            "com.google.visionosyoutube/1.06 (RealityDevice14,1; U; CPU visionOS 27_2 like Mac OS X; en_US) gzip",
             false,
             false,
             true,
@@ -446,8 +446,74 @@ public enum ClientType {
             false,
             false,
             false,
-            "visionOS 1.02"
-    );
+            "visionOS 1.06"
+    ),
+    VISIONOS_1_06_AV1(
+            VISIONOS_1_06.id,
+            VISIONOS_1_06.clientName,
+            VISIONOS_1_06.deviceMake,
+            "RealityDevice17,1",
+            VISIONOS_1_06.osName,
+            VISIONOS_1_06.osVersion,
+            VISIONOS_1_06.clientVersion,
+            VISIONOS_1_06.clientPlatform,
+            "com.google.visionosyoutube/1.06 (RealityDevice17,1; U; CPU visionOS 27_2 like Mac OS X; en_US) gzip",
+            VISIONOS_1_06.canLogin,
+            VISIONOS_1_06.requireLogin,
+            VISIONOS_1_06.supportsMultiAudioTracks,
+            VISIONOS_1_06.supportsVRImmersiveMode,
+            VISIONOS_1_06.requireJS,
+            VISIONOS_1_06.requirePoToken,
+            VISIONOS_1_06.requireSABR,
+            "visionOS 1.06 AV1"
+    ).
+    /**
+     * Video not playable: Paid, Movie, Private, Age-restricted.
+     * AV1 codec available.
+     */
+    TV_SIMPLY_NO_AUTH(
+            TV_SIMPLY.id,
+            TV_SIMPLY.clientName,
+            TV_SABR.deviceMake,
+            TV_SABR.deviceModel,
+            TV_SABR.osName,
+            TV_SABR.osVersion,
+            TV_SIMPLY.clientVersion,
+            TV_SABR.clientPlatform,
+            TV_SABR.userAgent,
+            false,
+            // This client requires a PoToken for logout.
+            TV_SIMPLY.requireLogin,
+            TV_SABR.supportsMultiAudioTracks,
+            TV_SABR.supportsVRImmersiveMode,
+            TV_SABR.requireJS,
+            TV_SIMPLY.requirePoToken,
+            TV_SIMPLY.requireSABR,
+            "TV Simply No auth"
+    ),
+    /**
+     * Video not playable: Paid, Movie, Private, Age-restricted, Live stream.
+     * VP9 and AV1 codec not available.
+     */
+    IOS_PRODUCER(
+            92,
+            "IOS_PRODUCER",
+            "Apple",
+            "iPhone16,2",
+            "iPhone",
+            "18.3.2.22D82",
+            "0.152.945",
+            null,
+            "com.google.ios.youtubeproducer/0.152.945 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X; en_US)",
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            "Ios Producer"
+        );
 
     /**
      * YouTube
