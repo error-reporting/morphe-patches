@@ -1443,41 +1443,57 @@ public final class WebsiteSession {
     /**
      * @return The values of the cookies that are rotated, which are never logged.
      */
-    private static String getRotatedCookies() {
+private static String getRotatedCookies(ClientType activeClient) {
     StringBuilder values = new StringBuilder();
-    appendCookiesForClient(values, ClientType.WEB);
-    appendCookiesForClient(values, ClientType.WEB_LIVE); // replace with the actual enum constant
+    if (activeClient == ClientType.WEB || activeClient == ClientType.WEB_LIVE) {
+        appendCookiesForClient(values, activeClient);
+    }
     return values.toString();
-    }
-    private static void appendCookiesForClient(StringBuilder values, ClientType clientType) {
-    String cookies = WebsiteSignIn.of(clientType).getCookies();
-    if (cookies == null || cookies.isEmpty()) {
-        return;
-    }
-        for (String name : ROTATED_COOKIES) {
-        String value = WebsiteSignIn.getCookieValue(cookies, name);
-        if (value != null && !value.isEmpty()) {
-            values.append(value).append(';');
-        }
-     }
- }
-    /**
- * @return The names of the rotated cookies present across sign-in clients, for the logs.
- */
-private static String getRotatedCookieNames() {
-    StringBuilder names = new StringBuilder();
-    appendCookieNamesForClient(names, ClientType.WEB);
-    appendCookieNamesForClient(names, ClientType.WEB_LIVE); // replace with the actual enum constant
-    return names.length() == 0 ? "none" : names.toString();
 }
 
-private static void appendCookieNamesForClient(StringBuilder names, ClientType clientType) {
-    String cookies = WebsiteSignIn.of(clientType).getCookies();
+private static void appendCookiesForClient(StringBuilder values, ClientType clientType) {
+    WebsiteSignIn signIn = WebsiteSignIn.of(clientType);
+    if (!signIn.isSignedIn()) {
+        return;
+    }
+    String cookies = signIn.getCookies();
     if (cookies == null || cookies.isEmpty()) {
         return;
     }
     for (String name : ROTATED_COOKIES) {
-        if (WebsiteSignIn.getCookieValue(cookies, name) != null) {
+        String value = WebsiteSignIn.getCookieValue(cookies, name);
+        if (value != null && !value.isEmpty()) {
+            values.append(value).append(';');
+        }
+    }
+}
+    /**
+ * @return The names of the rotated cookies present across sign-in clients, for the logs.
+ */
+private static String getRotatedCookieNames(ClientType activeClient) {
+    Set<String> seen = new LinkedHashSet<>();
+    StringBuilder names = new StringBuilder();
+    if (activeClient == ClientType.WEB || activeClient == ClientType.WEB_LIVE) {
+        appendCookieNamesForClient(names, seen, activeClient);
+    }
+    return names.length() == 0 ? "none" : names.toString();
+}
+
+private static void appendCookieNamesForClient(
+        StringBuilder names,
+        Set<String> seen,
+        ClientType clientType
+) {
+    WebsiteSignIn signIn = WebsiteSignIn.of(clientType);
+    if (!signIn.isSignedIn()) {
+        return;
+    }
+    String cookies = signIn.getCookies();
+    if (cookies == null || cookies.isEmpty()) {
+        return;
+    }
+    for (String name : ROTATED_COOKIES) {
+        if (WebsiteSignIn.getCookieValue(cookies, name) != null && seen.add(name)) {
             names.append(names.length() == 0 ? "" : ", ").append(name);
         }
     }
