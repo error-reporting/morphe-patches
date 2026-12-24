@@ -1350,6 +1350,9 @@ public final class WebsiteSession {
      * and the cookies were then rotated by the first video, while its page makes the session.
      */
     @SuppressLint("SetJavaScriptEnabled")
+    private static boolean isDesktopCookieClient(ClientType client) {
+        return client == ClientType.WEB || client == ClientType.WEB_LIVE;
+    }
     static void rotateCookiesIfDue() {
         Utils.runOnMainThread(() -> {
             final long start = SystemClock.elapsedRealtime();
