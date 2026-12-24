@@ -896,7 +896,7 @@ public final class WebsiteSession {
             if (cookieRotationViewRef != null) {
                 WebView v = cookieRotationViewRef.get();
                 if (v != null) {
-                    finishCookieRotation(v, false);
+                    finishCookieRotation(v, cookieRotationClient, false);
                 }
                 cookieRotationViewRef = null;
             }
