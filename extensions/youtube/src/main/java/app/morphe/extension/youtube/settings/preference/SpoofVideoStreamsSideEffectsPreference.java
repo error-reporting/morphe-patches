@@ -49,6 +49,13 @@ public class SpoofVideoStreamsSideEffectsPreference extends SelfUpdatingPreferen
         String summary = "";
 
         switch (clientType) {
+            case IOS_PRODUCER ->
+                    summary = str("morphe_spoof_video_streams_about_no_audio_tracks") 
+                            + '\n' + str("morphe_spoof_video_streams_about_failure") 
+                            + '\n' + str("morphe_spoof_video_streams_about_no_stable_volume") 
+                            + '\n' + str("morphe_spoof_video_streams_about_720p_max") 
+                            + '\n' + str("morphe_spoof_video_streams_about_no_av1") 
+                            + '\n' + str("morphe_spoof_video_streams_about_no_force_original_audio");
             case ANDROID_CREATOR ->
                     summary = str("morphe_spoof_video_streams_about_no_audio_tracks")
                             + '\n' + str("morphe_spoof_video_streams_about_no_stable_volume")
@@ -63,7 +70,7 @@ public class SpoofVideoStreamsSideEffectsPreference extends SelfUpdatingPreferen
             case ANDROID_VR_SABR, ANDROID_VR_EXPERIMENTAL, ANDROID_XR_SABR, ANDROID_XR_EXPERIMENTAL ->
                     summary = str("morphe_spoof_video_streams_about_no_stable_volume")
                             + '\n' + str("morphe_spoof_video_streams_about_sign_in_to_vr_required");
-            case VISIONOS_1_02 ->
+            case VISIONOS_1_06 ->
                     summary = str("morphe_spoof_video_streams_about_failure")
                             + '\n' + str("morphe_spoof_video_streams_about_end_early");
             case TV_SABR, TV_SABR_WII_U, TV_DASH, TV_SIMPLY, MWEB, WEB -> {
