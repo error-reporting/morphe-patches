@@ -211,7 +211,7 @@ public final class WebsiteSignIn {
         Utils.verifyOffMainThread();
 
         if (client == ClientType.WEB || client == ClientType.WEB_LIVE) {
-            WebsiteSession.rotateCookiesIfDue();
+            WebsiteSession.rotateCookiesIfDue(client);
         }
         String cookies = getCookies();
         String id = getDataSyncId(cookies);
