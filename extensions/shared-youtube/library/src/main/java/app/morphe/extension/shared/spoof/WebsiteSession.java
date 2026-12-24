@@ -1354,24 +1354,34 @@ public final class WebsiteSession {
         return client == ClientType.WEB || client == ClientType.WEB_LIVE;
     }
     static void rotateCookiesIfDue() {
-        Utils.runOnMainThread(() -> {
-            final long start = SystemClock.elapsedRealtime();
-            WebView activeView = cookieRotationViewRef != null ? cookieRotationViewRef.get() : null;
-            if (activeView != null || start - lastCookieRotationTime < ROTATE_COOKIES_INTERVAL_MILLISECONDS
-                    || !WebsiteSignIn.of(ClientType.WEB).isSignedIn() || !WebsiteSignIn.of(ClientType.WEB_LIVE).isSignedIn()) {
-                return;
-            }
-            lastCookieRotationTime = start;
-            try {
-                WebView webView = new WebView(Utils.getContext());
-                WebViewProfiles.setProfile(webView, ClientType.WEB);
-                WebSettings settings = webView.getSettings();
-                settings.setJavaScriptEnabled(true);
-                settings.setLoadsImagesAutomatically(false);
-                settings.setUserAgentString(ClientType.WEB.getUserAgent());
-                setDesktopUserAgentMetadata(settings);
-                webView.setVisibility(View.INVISIBLE);
-                webView.setWebViewClient(new WebViewClient() {
+    rotateCookiesIfDue(ClientType.WEB);
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+    static void rotateCookiesIfDue(ClientType client) {
+    if (!isDesktopCookieClient(client)) {
+        return;
+    }
+    Utils.runOnMainThread(() -> {
+        final long start = SystemClock.elapsedRealtime();
+        WebView activeView = cookieRotationViewRef != null ? cookieRotationViewRef.get() : null;
+        if (activeView != null
+                || start - lastCookieRotationTime < ROTATE_COOKIES_INTERVAL_MILLISECONDS
+                || !WebsiteSignIn.of(client).isSignedIn()) {
+            return;
+        }
+        lastCookieRotationTime = start;
+        cookieRotationClient = client;
+        try {
+            WebView webView = new WebView(Utils.getContext());
+            WebViewProfiles.setProfile(webView, client);
+            WebSettings settings = webView.getSettings();
+            settings.setJavaScriptEnabled(true);
+            settings.setLoadsImagesAutomatically(false);
+            settings.setUserAgentString(client.getUserAgent());
+            setDesktopUserAgentMetadata(settings);
+            webView.setVisibility(View.INVISIBLE);
+            webView.setWebViewClient(new WebViewClient() {
                     @Override
                     public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
                         // All WebViews of the app share the renderer, which Android can stop to free memory.
@@ -1416,34 +1426,38 @@ public final class WebsiteSession {
                         }
                     }
                 });
-                attachToCurrentActivity(webView);
-                cookieRotationViewRef = new WeakReference<>(webView);
+            attachToCurrentActivity(webView);
+            cookieRotationViewRef = new WeakReference<>(webView);
 
-                String cookiesBefore = getRotatedCookies();
-                Logger.printDebug(() -> "Rotating the cookies of the web sign in, cookies present: "
-                        + getRotatedCookieNames());
-                    webView.loadDataWithBaseURL(ClientType.WEB.getWebsiteOrigin() + "/", ROTATE_COOKIES_PAGE, "text/html", "utf-8", null);
-                    webView.loadDataWithBaseURL(ClientType.WEB_LIVE.getWebsiteOrigin() + "/", LIVE_ROTATE_COOKIES_PAGE, "text/html", "utf-8", null);
-                    mainHandler.postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (cookieRotationViewRef == null || cookieRotationViewRef.get() != webView) {
-                            return;
-                        }
-                        final boolean rotated = !cookiesBefore.equals(getRotatedCookies());
-                        if (rotated || SystemClock.elapsedRealtime() - start >= ROTATE_COOKIES_TIMEOUT_MILLISECONDS) {
-                            finishCookieRotation(webView, rotated);
-                        } else {
-                            mainHandler.postDelayed(this, ROTATE_COOKIES_CHECK_INTERVAL_MILLISECONDS);
-                        }
+            final String cookiesBefore = getRotatedCookies(client);
+            Logger.printDebug(() -> "Rotating the cookies of " + client
+                    + ", cookies present: " + getRotatedCookieNames(client));
+
+            String pageHtml = client == ClientType.WEB_LIVE
+                    ? LIVE_ROTATE_COOKIES_PAGE
+                    : ROTATE_COOKIES_PAGE;
+            webView.loadDataWithBaseURL(
+                    client.getWebsiteOrigin() + "/", pageHtml, "text/html", "utf-8", null);
+
+            mainHandler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (cookieRotationViewRef == null || cookieRotationViewRef.get() != webView) {
+                        return;
                     }
-                }, ROTATE_COOKIES_CHECK_INTERVAL_MILLISECONDS);
-            } catch (Exception ex) {
-                // WebView is missing or broken.
-                Logger.printInfo(() -> "Could not rotate the cookies of the web sign in", ex);
-            }
-        });
-    }
+                    final boolean rotated = !cookiesBefore.equals(getRotatedCookies(client));
+                    if (rotated || SystemClock.elapsedRealtime() - start >= ROTATE_COOKIES_TIMEOUT_MILLISECONDS) {
+                        finishCookieRotation(webView, client, rotated);
+                    } else {
+                        mainHandler.postDelayed(this, ROTATE_COOKIES_CHECK_INTERVAL_MILLISECONDS);
+                    }
+                }
+            }, ROTATE_COOKIES_CHECK_INTERVAL_MILLISECONDS);
+        } catch (Exception ex) {
+            Logger.printInfo(() -> "Could not rotate the cookies of the web sign in", ex);
+        }
+    });
+ }
 
     /**
      * @return The values of the cookies that are rotated, which are never logged.
