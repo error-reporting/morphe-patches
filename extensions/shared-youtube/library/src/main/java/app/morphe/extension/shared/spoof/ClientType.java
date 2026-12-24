@@ -466,7 +466,7 @@ public enum ClientType {
             VISIONOS_1_06.requirePoToken,
             VISIONOS_1_06.requireSABR,
             "visionOS 1.06 AV1"
-    ).
+    ),
     /**
      * Video not playable: Paid, Movie, Private, Age-restricted.
      * AV1 codec available.
