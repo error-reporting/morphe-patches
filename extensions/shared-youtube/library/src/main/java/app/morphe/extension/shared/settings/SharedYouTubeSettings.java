@@ -17,6 +17,7 @@ import app.morphe.extension.shared.discordrpc.DiscordRpcPatch.AnimatedArtworkAva
 import app.morphe.extension.shared.discordrpc.DiscordRpcPatch.CustomActivityNameAvailability;
 import app.morphe.extension.shared.patches.BaseAppRefreshRatePatch.AppRefreshType;
 import app.morphe.extension.shared.patches.BaseAppRefreshRatePatch.RefreshRateType;
+import app.morphe.extension.shared.patches.CommentTranslatePatch.TranslationStyle;
 import app.morphe.extension.shared.patches.CustomBrandingPatch;
 import app.morphe.extension.shared.patches.CustomBrandingPatch.BrandingTheme;
 import app.morphe.extension.shared.patches.CustomBrandingPatch.NotificationIconTheme;
@@ -42,6 +43,7 @@ import app.morphe.extension.shared.spoof.SpoofVideoStreamsPatch.WebsiteClientAva
 import app.morphe.extension.shared.spoof.js.JavaScriptVariant;
 import app.morphe.extension.shared.theme.ThemeColorPatch.ThemeColorDark;
 import app.morphe.extension.shared.theme.ThemeColorPatch.ThemeColorLight;
+import app.morphe.extension.shared.translation.ChatTranslator.TranslationProvider;
 
 /**
  * Settings shared by YouTube and YouTube Music.
@@ -165,6 +167,8 @@ public class SharedYouTubeSettings extends BaseSettings {
     public static final BooleanSetting EXTERNAL_DOWNLOADER_MENU = new BooleanSetting("morphe_external_downloader_menu", FALSE, DOWNLOAD_MODE.availability(DownloadMode.DEFAULT, DownloadMode.IN_APP, DownloadMode.EXPORT));
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME = new StringSetting("morphe_external_downloader_name", "com.deniscerri.ytdl" /* YTDLnis */, new ExternalDownloaderAvailability());
     public static final BooleanSetting DOWNLOAD_FORCE_4K = new BooleanSetting("morphe_download_force_4k", FALSE, DOWNLOAD_MODE.availability(DownloadMode.IN_APP));
+    // Only YouTube Music has a preference for this.
+    public static final BooleanSetting DOWNLOAD_FORCE_1080P = new BooleanSetting("morphe_download_force_1080p", FALSE, DOWNLOAD_MODE.availability(DownloadMode.IN_APP));
     // Language of the audio track in-app downloads save, such as "ru". Empty saves the default track.
     public static final StringSetting DOWNLOAD_AUDIO_LANGUAGE = new StringSetting("morphe_download_audio_language", "", DOWNLOAD_MODE.availability(DownloadMode.IN_APP));
     // YouTube only saves videos in the app with these download modes.
@@ -197,6 +201,19 @@ public class SharedYouTubeSettings extends BaseSettings {
     // Custom font
     public static final EnumSetting<FontType> CUSTOM_FONT_TYPE = new EnumSetting<>("morphe_custom_font_type", FontType.DEFAULT, true);
     public static final StringSetting CUSTOM_FONT_FILE = new StringSetting("morphe_custom_font_file", "", CUSTOM_FONT_TYPE.availability(FontType.CUSTOM));
+
+    // Comment translation
+    public static final BooleanSetting COMMENT_TRANSLATE = new BooleanSetting("morphe_comment_translate", FALSE);
+    public static final EnumSetting<TranslationStyle> COMMENT_TRANSLATE_STYLE = new EnumSetting<>("morphe_comment_translate_style", TranslationStyle.ORIGINAL_AND_TRANSLATED, parent(COMMENT_TRANSLATE));
+
+    // Translation
+    // YouTube uses the language for posts and chats too, and YouTube Music only for comments.
+    public static final StringSetting TRANSLATE_LANGUAGE = new StringSetting("morphe_translate_language", "default",
+            IS_YOUTUBE_MUSIC ? parent(COMMENT_TRANSLATE) : null);
+    // YouTube only.
+    public static final StringSetting TRANSLATE_EXCLUDE = new StringSetting("morphe_translate_exclude", "");
+    public static final EnumSetting<TranslationProvider> TRANSLATE_PROVIDER = new EnumSetting<>("morphe_translate_provider", TranslationProvider.GOOGLE);
+    public static final StringSetting TRANSLATE_DEEPL_API_KEY = new StringSetting("morphe_translate_deepl_api_key", "", ImportExport.INCLUDE_SENSITIVE, parentNot(TRANSLATE_PROVIDER, TranslationProvider.GOOGLE));
 
     // Return YouTube Dislike
     public static final BooleanSetting RYD_ENABLED = new BooleanSetting("morphe_ryd_enabled", TRUE, true);
