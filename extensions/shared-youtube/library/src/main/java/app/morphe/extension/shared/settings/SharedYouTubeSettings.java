@@ -9,6 +9,8 @@ import static app.morphe.extension.shared.settings.Setting.parent;
 import static app.morphe.extension.shared.settings.Setting.parentNot;
 import static app.morphe.extension.shared.settings.Setting.parentsAll;
 
+import androidx.annotation.Nullable;
+
 import java.util.EnumSet;
 
 import app.morphe.extension.shared.Utils;
@@ -24,6 +26,7 @@ import app.morphe.extension.shared.patches.CustomBrandingPatch.NotificationIconT
 import app.morphe.extension.shared.patches.CustomFontPatch.FontType;
 import app.morphe.extension.shared.patches.DownloadMode;
 import app.morphe.extension.shared.patches.ExportVideoDownloader.Codec;
+import app.morphe.extension.shared.patches.MediaNotificationControlsPatch.PrevNextMode;
 import app.morphe.extension.shared.patches.SkipSilencePatch.MinimumPause;
 import app.morphe.extension.shared.patches.SplashAnimationPatch;
 import app.morphe.extension.shared.patches.SplashAnimationPatch.SplashScreenAnimationStyle;
@@ -86,9 +89,9 @@ public class SharedYouTubeSettings extends BaseSettings {
     // Media notification controls
     public static final BooleanSetting DISABLE_NOTIFICATION_MEDIA_SEEKBAR = new BooleanSetting("morphe_disable_notification_media_seekbar", FALSE, true);
     public static final BooleanSetting HIDE_NOTIFICATION_MEDIA_PREV_NEXT = new BooleanSetting("morphe_hide_notification_media_prev_next", FALSE, true);
-    public static final BooleanSetting SEEK_NOTIFICATION_MEDIA_PREV_NEXT = new BooleanSetting("morphe_seek_notification_media_prev_next", FALSE, true, parentNot(HIDE_NOTIFICATION_MEDIA_PREV_NEXT));
-    public static final IntegerSetting SEEK_NOTIFICATION_MEDIA_REWIND_LENGTH = new IntegerSetting("morphe_seek_notification_media_rewind_length", 10, true, parent(SEEK_NOTIFICATION_MEDIA_PREV_NEXT));
-    public static final IntegerSetting SEEK_NOTIFICATION_MEDIA_FAST_FORWARD_LENGTH = new IntegerSetting("morphe_seek_notification_media_fast_forward_length", 10, true, parent(SEEK_NOTIFICATION_MEDIA_PREV_NEXT));
+    public static final EnumSetting<PrevNextMode> NOTIFICATION_MEDIA_PREV_NEXT = new EnumSetting<>("morphe_notification_media_prev_next", PrevNextMode.CHANGE_VIDEO, true);
+    public static final IntegerSetting SEEK_NOTIFICATION_MEDIA_REWIND_LENGTH = new IntegerSetting("morphe_seek_notification_media_rewind_length", 10, true, NOTIFICATION_MEDIA_PREV_NEXT.availability(PrevNextMode.SEEK));
+    public static final IntegerSetting SEEK_NOTIFICATION_MEDIA_FAST_FORWARD_LENGTH = new IntegerSetting("morphe_seek_notification_media_fast_forward_length", 10, true, NOTIFICATION_MEDIA_PREV_NEXT.availability(PrevNextMode.SEEK));
 
     public static final BooleanSetting CHECK_WATCH_HISTORY_DOMAIN_NAME = new BooleanSetting("morphe_check_watch_history_domain_name", TRUE, false, ImportExport.EXCLUDE);
 
@@ -115,6 +118,7 @@ public class SharedYouTubeSettings extends BaseSettings {
 
     // Miscellaneous
     public static final EnumSetting<LithoLogging> DEBUG_LITHO = new EnumSetting<>("morphe_debug_litho", LithoLogging.DISABLED, false, "morphe_debug_litho_user_dialog_message", parentNot(DEBUG_LEVEL, DebugLevel.DISABLED));
+    public static final BooleanSetting DISABLE_LITHO_THREAD_LIMIT = new BooleanSetting("morphe_disable_litho_thread_limit", FALSE, true, "morphe_disable_litho_thread_limit_user_dialog_message");
     public static final BooleanSetting DEBUG_SPANNABLE = new BooleanSetting("morphe_debug_spannable", FALSE, parentNot(DEBUG_LEVEL, DebugLevel.DISABLED));
     public static final BooleanSetting DISABLE_QUIC_PROTOCOL = new BooleanSetting("morphe_disable_quic_protocol", FALSE, true);
     public static final BooleanSetting SANITIZE_SHARING_LINKS = new BooleanSetting("morphe_sanitize_sharing_links", TRUE);
@@ -134,11 +138,6 @@ public class SharedYouTubeSettings extends BaseSettings {
      */
     public static final EnumSetting<MicroGStreamSpoofing> MICROG_STREAM_SPOOFING = new EnumSetting<>("morphe_microg_stream_spoofing", MicroGStreamSpoofing.getDefault(), true, new MicroGStreamSpoofingAvailability());
     public static final LongSetting MICROG_STREAM_SPOOFING_DIALOG_LAST_SHOWN = new LongSetting("morphe_microg_stream_spoofing_dialog_last_shown", 0L, false, ImportExport.EXCLUDE);
-
-    /**
-     * If 'Spoof video streams' was on until this start of the app, such as before MicroG spoofing was the default.
-     */
-    protected static final boolean MICROG_REPLACED_SPOOF_VIDEO_STREAMS;
 
     // Spoof video streams
     public static final BooleanSetting SPOOF_VIDEO_STREAMS = new BooleanSetting("morphe_spoof_video_streams", TRUE, true, "morphe_spoof_video_streams_user_dialog_message", new SpoofVideoStreamsAvailability());
@@ -252,6 +251,7 @@ public class SharedYouTubeSettings extends BaseSettings {
     // Migration
     private static final BooleanSetting DEPRECATED_VIDEO_QUALITY_PRIORITIZE = new BooleanSetting("morphe_video_quality_prioritize", TRUE);
     private static final BooleanSetting DEPRECATED_DISABLE_DRC_AUDIO = new BooleanSetting("morphe_disable_drc_audio", FALSE);
+    private static final BooleanSetting DEPRECATED_SEEK_NOTIFICATION_MEDIA_PREV_NEXT = new BooleanSetting("morphe_seek_notification_media_prev_next", FALSE, true);
     private static final BooleanSetting DEPRECATED_DEBUG_PROTOBUFFER = new BooleanSetting("morphe_debug_protobuffer", FALSE, false, ImportExport.EXCLUDE);
     private static final EnumSetting<SplashScreenAnimationStyle> DEPRECATED_SPLASH_SCREEN_ANIMATION_STYLE = new EnumSetting<>("morphe_splash_screen_animation_style", SplashScreenAnimationStyle.FPS_60_ONE_SECOND);
     private static final BooleanSetting DEPRECATED_GMS_CORE_REMOTE_AUTH = new BooleanSetting("morphe_gms_core_remote_auth", TRUE, true);
@@ -287,9 +287,7 @@ public class SharedYouTubeSettings extends BaseSettings {
         } else if (IS_YOUTUBE_MUSIC && MICROG_STREAM_SPOOFING.get() == MicroGStreamSpoofing.LOCAL) {
             MICROG_STREAM_SPOOFING.resetToDefault();
         }
-        final boolean useMicroG = MICROG_STREAM_SPOOFING.get() != MicroGStreamSpoofing.DISABLED;
-        MICROG_REPLACED_SPOOF_VIDEO_STREAMS = useMicroG && SPOOF_VIDEO_STREAMS.get();
-        if (useMicroG) {
+        if (MICROG_STREAM_SPOOFING.get() != MicroGStreamSpoofing.DISABLED) {
             SPOOF_VIDEO_STREAMS.save(false);
         }
 
@@ -299,6 +297,11 @@ public class SharedYouTubeSettings extends BaseSettings {
             DISABLE_DRC_AUDIO.save(true);
             DISABLE_LOUDNESS_NORMALIZATION.save(true);
             DEPRECATED_DISABLE_DRC_AUDIO.resetToDefault();
+        }
+        // YouTube Music still uses the switch that hides the buttons.
+        if (!IS_YOUTUBE_MUSIC) {
+            migrateSwitchesToList(HIDE_NOTIFICATION_MEDIA_PREV_NEXT, DEPRECATED_SEEK_NOTIFICATION_MEDIA_PREV_NEXT,
+                    NOTIFICATION_MEDIA_PREV_NEXT, PrevNextMode.HIDE, PrevNextMode.SEEK, PrevNextMode.HIDE);
         }
         if (DEPRECATED_DEBUG_PROTOBUFFER.get()) {
             DEBUG_LITHO.save(LithoLogging.PATH_AND_BUFFER);
@@ -332,6 +335,23 @@ public class SharedYouTubeSettings extends BaseSettings {
         migrateOldSettingToNew(DEPRECATED_MUSIC_DISCORD_RPC_REFRESH_TOKEN, DISCORD_RPC_REFRESH_TOKEN);
         migrateOldSettingToNew(DEPRECATED_MUSIC_DISCORD_RPC_TOKEN_EXPIRY, DISCORD_RPC_TOKEN_EXPIRY);
         migrateOldSettingToNew(DEPRECATED_MUSIC_DISCORD_RPC_USER_NAME, DISCORD_RPC_USER_NAME);
+    }
+
+    /**
+     * Migrates two switches, both off by default, that were merged into one list.
+     *
+     * @param onlySecond Null if the second switch did nothing without the first one.
+     */
+    protected static <T> void migrateSwitchesToList(BooleanSetting first, BooleanSetting second, Setting<T> list,
+                                                    T onlyFirst, @Nullable T onlySecond, T both) {
+        T value = first.get()
+                ? (second.get() ? both : onlyFirst)
+                : (second.get() ? onlySecond : null);
+        if (value != null) {
+            list.save(value);
+        }
+        first.resetToDefault();
+        second.resetToDefault();
     }
 
     /**

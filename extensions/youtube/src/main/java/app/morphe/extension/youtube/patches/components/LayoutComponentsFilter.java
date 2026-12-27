@@ -2,6 +2,7 @@
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
  * https://github.com/MorpheApp/morphe-patches/pull/6375
+ * https://github.com/MorpheApp/morphe-patches/pull/7091
  *
  * Original hard forked code:
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
@@ -74,6 +75,18 @@ import app.morphe.extension.youtube.shared.PlayerType;
 
 @SuppressWarnings("unused")
 public final class LayoutComponentsFilter extends Filter {
+
+    public enum SubscribedChannelsBar {
+        SHOW,
+        HIDE_NAMES,
+        HIDE
+    }
+
+    public enum PostLikeDislikeButtons {
+        SHOW,
+        HIDE_DISLIKE,
+        HIDE
+    }
 
     public enum ExpandableCardStyle {
         SHOW_ALL,
@@ -623,6 +636,9 @@ public final class LayoutComponentsFilter extends Filter {
     private final StringFilterGroup searchFriction;
     private final StringFilterGroup shortsLabels;
     private final StringFilterGroup singleItemInformationPanel;
+    private final StringFilterGroup postDislikeButton;
+    private final StringFilterGroup postsShelf;
+    private final StringFilterGroup subscribedChannelsBar;
     private final StringFilterGroup subscribedChannelsBarName;
     private final StringFilterGroup surveys;
     private final StringFilterGroup thumbnailOverlayBadge;
@@ -1000,12 +1016,12 @@ public final class LayoutComponentsFilter extends Filter {
         );
 
         // The like and dislike buttons share their data, so the dislike button alone is hidden by its component.
-        var postDislikeButton = new StringFilterGroup(
-                Settings.HIDE_POST_DISLIKE_BUTTON,
+        postDislikeButton = new StringFilterGroup(
+                null,
                 "post_dislike_button.e"
         );
 
-        var postsShelf = new StringFilterGroup(
+        postsShelf = new StringFilterGroup(
                 Settings.HIDE_POSTS_SHELF,
                 "post_shelf"
         );
@@ -1026,14 +1042,14 @@ public final class LayoutComponentsFilter extends Filter {
                 "single_item_information_panel"
         );
 
-        var subscribedChannelsBar = new StringFilterGroup(
-                Settings.HIDE_SUBSCRIBED_CHANNELS_BAR,
+        subscribedChannelsBar = new StringFilterGroup(
+                null,
                 "subscriptions_channel_bar"
         );
 
         // The name under each channel avatar of the bar is the only text of the channel.
         subscribedChannelsBarName = new StringFilterGroup(
-                Settings.HIDE_SUBSCRIBED_CHANNELS_BAR_NAMES,
+                null,
                 "subscriptions_channel_bar_channel.e"
         );
 
@@ -1465,7 +1481,8 @@ public final class LayoutComponentsFilter extends Filter {
                 return true;
             }
             return RenderNextElementsPatch.isRenderNextContext(contextInterface)
-                    && (Settings.HIDE_POST_COMMENTS_PREVIEW.get() || Settings.HIDE_POST_DISLIKE_BUTTON.get())
+                    && (Settings.HIDE_POST_COMMENTS_PREVIEW.get()
+                            || Settings.POST_LIKE_DISLIKE_BUTTONS.get() == PostLikeDislikeButtons.HIDE_DISLIKE)
                     && !isCommunityPostPage();
         }
 
@@ -1612,6 +1629,18 @@ public final class LayoutComponentsFilter extends Filter {
             return !("FEmini_app_destination".equals(browseId));
         }
 
+        if (matchedGroup == postsShelf) {
+            // The setting is of the channel page and is on by default, while the posts of the home feed
+            // and of the Subscriptions tab, which can also be in a shelf, have their own settings.
+            // RenderNext only has the root. The element is then drawn with Litho, and hidden there.
+            final WatchedVideoFilter.Screen page = WatchedVideoFilter.getCurrentPage(contextInterface);
+            return RenderNextElementsPatch.isRenderNextContext(contextInterface)
+                    || (page == WatchedVideoFilter.Screen.HOME
+                            ? Settings.HIDE_COMMUNITY_POSTS_HOME.get()
+                            : page != WatchedVideoFilter.Screen.SUBSCRIPTIONS
+                                    || Settings.HIDE_COMMUNITY_POSTS_SUBSCRIPTIONS.get());
+        }
+
         // This identifier is used not only in players but also in search results: Until 2024, medical
         // information panels such as Covid-19 also used this identifier and were shown in the search
         // results. From 2025, the medical information panel is no longer shown in the search results.
@@ -1643,8 +1672,17 @@ public final class LayoutComponentsFilter extends Filter {
             return false;
         }
 
+        if (matchedGroup == postDislikeButton) {
+            return Settings.POST_LIKE_DISLIKE_BUTTONS.get() == PostLikeDislikeButtons.HIDE_DISLIKE;
+        }
+
+        if (matchedGroup == subscribedChannelsBar) {
+            return Settings.SUBSCRIBED_CHANNELS_BAR.get() == SubscribedChannelsBar.HIDE;
+        }
+
         if (matchedGroup == subscribedChannelsBarName) {
-            return Utils.endsWith(path, "|TextType|");
+            return Settings.SUBSCRIBED_CHANNELS_BAR.get() == SubscribedChannelsBar.HIDE_NAMES
+                    && Utils.endsWith(path, "|TextType|");
         }
 
         if (matchedGroup == thumbnailOverlayBadge) {
@@ -2935,14 +2973,15 @@ public final class LayoutComponentsFilter extends Filter {
      * Injection point.
      */
     public static void hideSubscribedChannelsBar(View view) {
-        Utils.hideViewByRemovingFromParentUnderCondition(Settings.HIDE_SUBSCRIBED_CHANNELS_BAR, view);
+        Utils.hideViewByRemovingFromParentUnderCondition(
+                Settings.SUBSCRIBED_CHANNELS_BAR.get() == SubscribedChannelsBar.HIDE, view);
     }
 
     /**
      * Injection point.
      */
     public static int hideSubscribedChannelsBar(int original) {
-        return Settings.HIDE_SUBSCRIBED_CHANNELS_BAR.get()
+        return Settings.SUBSCRIBED_CHANNELS_BAR.get() == SubscribedChannelsBar.HIDE
                 ? 0
                 : original;
     }
@@ -3461,7 +3500,8 @@ public final class LayoutComponentsFilter extends Filter {
     public static byte[] setPostButtons(byte[] bytes) {
         try {
             final boolean enforced = Settings.POST_BUTTONS_LAYOUT.get() == PostButtonsLayout.ENFORCED;
-            final boolean hideLikeDislike = Settings.HIDE_POST_LIKE_DISLIKE_BUTTONS.get();
+            final boolean hideLikeDislike =
+                    Settings.POST_LIKE_DISLIKE_BUTTONS.get() == PostLikeDislikeButtons.HIDE;
             final boolean hideShare = Settings.HIDE_POST_SHARE_BUTTON.get();
             final boolean hideComment = Settings.HIDE_POST_COMMENT_BUTTON.get();
             if ((!enforced && !hideLikeDislike && !hideShare && !hideComment)

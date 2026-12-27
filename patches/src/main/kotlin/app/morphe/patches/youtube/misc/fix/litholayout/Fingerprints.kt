@@ -17,6 +17,8 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.newInstance
 import app.morphe.patcher.opcode
 import app.morphe.patcher.string
+import app.morphe.patches.shared.misc.litho.context.conversionContextClassDef
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 
 /**
@@ -164,6 +166,23 @@ internal object RecyclerBinderUnmountFingerprint : Fingerprint(
 )
 
 /**
+ * Calculates a layout, or waits until the thread that already calculates it is done.
+ */
+internal object LayoutStateFutureFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    parameters = listOf("I"),
+    filters = listOf(
+        methodCall(
+            opcode = Opcode.INVOKE_STATIC,
+            returnType = "Ljava/lang/Object;",
+            parameters = listOf("Ljava/util/concurrent/Future;")
+        ),
+        opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
+        string("FUTURE_TASK_END", location = MatchAfterWithin(15))
+    )
+)
+
+/**
  * Calculates the layout again after a state update. The state updates dispatched while a layout is calculated
  * are counted, and the 50th is reported as a loop, but the layouts go on.
  */
@@ -173,6 +192,25 @@ internal object ComponentTreeUpdateStateFingerprint : Fingerprint(
     parameters = listOf("Z", "Ljava/lang/String;", "Z"),
     filters = listOf(
         string("State update loop during layout detected. Most recent attribution: ")
+    )
+)
+
+/**
+ * Creates the component of a collection, such as a horizontal shelf. The server sets how the height
+ * of a horizontal collection is found. YouTube 21.15+ can use the height of the first item.
+ */
+internal object CollectionComponentFingerprint : Fingerprint(
+    strings = listOf("Span count should be at least 1 for GridCollectionLayout. Provided 0"),
+    filters = listOf(
+        fieldAccess(
+            opcode = Opcode.IGET_OBJECT,
+            type = { conversionContextClassDef.type }
+        ),
+        // Scroll direction of the collection.
+        methodCall(opcode = Opcode.INVOKE_INTERFACE, returnType = "I", parameters = listOf()),
+        // How the height is found.
+        methodCall(opcode = Opcode.INVOKE_INTERFACE, returnType = "I", parameters = listOf()),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately())
     )
 )
 
