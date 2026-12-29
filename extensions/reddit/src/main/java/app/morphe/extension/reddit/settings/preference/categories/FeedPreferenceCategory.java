@@ -16,6 +16,7 @@ import app.morphe.extension.reddit.patches.DisableHomeFeedAutoRefreshPatch;
 import app.morphe.extension.reddit.patches.DisableModernHomePatch;
 import app.morphe.extension.reddit.patches.DisableRefreshOnBackPatch;
 import app.morphe.extension.reddit.patches.FeedAutoScrollPatch;
+import app.morphe.extension.reddit.patches.FeedFollowSwipePatch;
 import app.morphe.extension.reddit.patches.FeedMediaMaxHeightPatch;
 import app.morphe.extension.reddit.patches.FullWidthFeedMediaPatch;
 import app.morphe.extension.reddit.patches.HideAnswersPreviewPatch;
@@ -32,6 +33,7 @@ import app.morphe.extension.reddit.patches.HideTrendingShelvesPatch;
 import app.morphe.extension.reddit.patches.HideVideosForYouShelfPatch;
 import app.morphe.extension.reddit.patches.HomeFeedTabsPatch;
 import app.morphe.extension.reddit.patches.KeepFeedPositionPatch;
+import app.morphe.extension.reddit.patches.PostCardStylePatch;
 import app.morphe.extension.reddit.patches.RoundedPostCardsPatch;
 import app.morphe.extension.reddit.patches.SavedHomeTabPatch;
 import app.morphe.extension.reddit.patches.ShowFlairsInHomeFeedPatch;
@@ -41,6 +43,7 @@ import app.morphe.extension.reddit.patches.SnapFeedScrollPatch;
 import app.morphe.extension.reddit.patches.TabletGridFeedPatch;
 import app.morphe.extension.reddit.settings.Settings;
 import app.morphe.extension.reddit.settings.preference.NumberSettingPreference;
+import app.morphe.extension.reddit.settings.preference.PostCardStylePreviewPreference;
 import app.morphe.extension.reddit.settings.preference.SeekBarSettingPreference;
 
 @SuppressWarnings("deprecation")
@@ -57,6 +60,7 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
                 SavedHomeTabPatch.isPatchIncluded() ||
                 HideHomeTabsPatch.isPatchIncluded() ||
                 KeepFeedPositionPatch.isPatchIncluded() ||
+                FeedFollowSwipePatch.isPatchIncluded() ||
                 DisableHomeFeedAutoRefreshPatch.isPatchIncluded() ||
                 DisableRefreshOnBackPatch.isPatchIncluded() ||
                 FeedAutoScrollPatch.isPatchIncluded() ||
@@ -64,6 +68,7 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
                 TabletGridFeedPatch.isPatchIncluded() ||
                 FullWidthFeedMediaPatch.isPatchIncluded() ||
                 RoundedPostCardsPatch.isPatchIncluded() ||
+                PostCardStylePatch.isPatchIncluded() ||
                 FeedMediaMaxHeightPatch.isPatchIncluded() ||
                 ShowViewCountPatch.isPatchIncluded() ||
                 HidePostHeaderElementsPatch.isPatchIncluded() ||
@@ -88,6 +93,8 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
         addSection(context, "morphe_feed_section_refresh_title", this::addRefreshPreferences);
         addSection(context, "morphe_feed_section_layout_title",
                 group -> addLayoutPreferences(context, group));
+        addSection(context, "morphe_feed_section_post_card_style_title",
+                group -> addPostCardStylePreferences(context, group));
         addSection(context, "morphe_feed_section_post_card_title",
                 group -> addPostCardPreferences(context, group));
         addSection(context, "morphe_feed_section_shelves_title", this::addShelvesPreferences);
@@ -120,6 +127,10 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
     private void addRefreshPreferences(PreferenceGroup group) {
         if (KeepFeedPositionPatch.isPatchIncluded()) {
             addSwitches(group, Settings.KEEP_FEED_POSITION);
+        }
+
+        if (FeedFollowSwipePatch.isPatchIncluded()) {
+            addSwitches(group, Settings.FEED_FOLLOWS_SWIPE);
         }
 
         if (DisableHomeFeedAutoRefreshPatch.isPatchIncluded()) {
@@ -182,6 +193,14 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
                     context,
                     Settings.FEED_MEDIA_MAX_HEIGHT
             ));
+        }
+    }
+
+    private void addPostCardStylePreferences(Context context, PreferenceGroup group) {
+        if (PostCardStylePatch.isPatchIncluded()) {
+            group.addPreference(new PostCardStylePreviewPreference(context));
+            addList(group, Settings.POST_CARD_STYLE);
+            addList(group, Settings.POST_CARD_BUTTONS);
         }
     }
 
