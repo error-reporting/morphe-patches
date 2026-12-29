@@ -40,6 +40,9 @@ import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.TranslucentDrawable;
 import app.morphe.extension.shared.ui.WindowListeners;
 import app.morphe.extension.shared.ui.glass.GlassBackdrop;
+import app.morphe.extension.shared.ui.glass.GlassStyle;
+import app.morphe.extension.shared.ui.glass.liquid.LiquidGlass;
+import app.morphe.extension.shared.ui.glass.liquid.LiquidGlassNavBar;
 import app.morphe.extension.youtube.settings.Settings;
 
 /**
@@ -88,11 +91,15 @@ public final class GlassTopBarPatch {
 
         private int fadeBottom = -1;
         private int sourceStateHash;
+        /**
+         * If the feed is blurred. Liquid glass blurs what it bends by itself.
+         */
+        private boolean blurred;
 
         private GlassTopBarDrawable(View backdrop) {
             backdropRef = new WeakReference<>(backdrop);
             fadePaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-            setBlurEffect();
+            setBlurred(true);
 
             ViewTreeObserver.OnScrollChangedListener scrollListener = backdrop::invalidate;
             ViewTreeObserver.OnPreDrawListener preDrawListener = () -> {
@@ -112,7 +119,17 @@ public final class GlassTopBarPatch {
                     });
         }
 
+        private void setBlurred(boolean blur) {
+            if (blurred == blur) return;
+            blurred = blur;
+            setBlurEffect();
+        }
+
         private void setBlurEffect() {
+            if (!blurred) {
+                blur.setRenderEffect(null);
+                return;
+            }
             // The edge of the feed at the top of the screen is mirrored, or a single line of it would color the blur.
             blur.setRenderEffect(RenderEffect.createBlurEffect(BLUR_RADIUS, BLUR_RADIUS, Shader.TileMode.MIRROR));
         }
@@ -127,7 +144,7 @@ public final class GlassTopBarPatch {
          */
         public void draw(Canvas canvas, @Nullable BiConsumer<Canvas, Rect> pageGlow) {
             Rect bounds = getBounds();
-            if (bounds.isEmpty()) return;
+            if (bounds.isEmpty() || drawLiquidGlass(canvas, bounds, pageGlow)) return;
 
             final int saveCount = FADE
                     ? canvas.saveLayer(bounds.left, bounds.top, bounds.right, bounds.bottom, null)
@@ -161,6 +178,26 @@ public final class GlassTopBarPatch {
                 canvas.drawRect(bounds, fadePaint);
             }
             canvas.restoreToCount(saveCount);
+        }
+
+        /**
+         * @return If the liquid glass was drawn. It ends with its bent edge where the top bar ends, and does not fade out.
+         */
+        private boolean drawLiquidGlass(Canvas canvas, Rect bounds, @Nullable BiConsumer<Canvas, Rect> pageGlow) {
+            View backdrop = backdropRef.get();
+            boolean drawn = false;
+            if (backdrop != null && canvas.isHardwareAccelerated() && LiquidGlass.isBending()) {
+                try {
+                    setBlurred(false);
+                    drawn = (GlassBackdrop.isRecording() ? hasLastBlur(bounds) : recordBlur(bounds, pageGlow))
+                            && LiquidGlassNavBar.drawTopBar(backdrop, canvas, bounds.bottom - glassBelowTopBar,
+                                    blurBounds, feed -> feed.drawRenderNode(blur));
+                } catch (Exception ex) {
+                    Logger.printException(() -> "Liquid glass top bar failure", ex);
+                }
+            }
+            if (!drawn) setBlurred(true);
+            return drawn;
         }
 
         private static void drawPage(Canvas canvas, Rect bounds, @Nullable BiConsumer<Canvas, Rect> pageGlow) {
@@ -237,7 +274,7 @@ public final class GlassTopBarPatch {
 
     @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
     private static final boolean ENABLED = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-            && isPatchIncluded() && Settings.TOP_BAR_GLASS.get();
+            && isPatchIncluded() && GlassStyle.isShown(Settings.TOP_BAR_GLASS);
 
     private static final boolean FADE = ENABLED && Settings.TOP_BAR_GLASS_FADE.get();
 
@@ -250,6 +287,11 @@ public final class GlassTopBarPatch {
      * How far the glass goes on below the top bar to fade out, at most.
      */
     private static final int FADE_BELOW_TOP_BAR = Dim.dp16;
+
+    /**
+     * How far the glass goes on below the top bar.
+     */
+    private static int glassBelowTopBar;
 
     private static final int TINT_ALPHA = Math.round(
             SeekBarPreference.clampToRange(Settings.TOP_BAR_GLASS_OPACITY) * 255 / 100f);
@@ -334,7 +376,8 @@ public final class GlassTopBarPatch {
      */
     public static int getGlassBottom(int original) {
         // Without a status bar above it, the top bar is scrolled away completely, and no glass can stay behind.
-        return FADE ? original + Math.min(original, FADE_BELOW_TOP_BAR) : original;
+        glassBelowTopBar = FADE ? Math.min(original, FADE_BELOW_TOP_BAR) : 0;
+        return original + glassBelowTopBar;
     }
 
     /**

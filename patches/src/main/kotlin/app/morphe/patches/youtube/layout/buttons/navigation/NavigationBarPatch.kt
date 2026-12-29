@@ -54,6 +54,8 @@ import app.morphe.patches.shared.misc.settings.preference.settingsButtonPreferen
 import app.morphe.patches.youtube.layout.hide.general.MoreCommentsIconFingerprint
 import app.morphe.patches.youtube.layout.hide.shorts.ShortsPlayerViewCreatedFingerprint
 import app.morphe.patches.youtube.misc.auth.authHookPatch
+import app.morphe.patches.youtube.misc.commandrouter.CommandRouterExecuteCommandFingerprint
+import app.morphe.patches.youtube.misc.commandrouter.EXTENSION_COMMAND_ROUTER_INTERFACE
 import app.morphe.patches.youtube.misc.commandrouter.commandRouterHookPatch
 import app.morphe.patches.youtube.misc.contexthook.Endpoint
 import app.morphe.patches.youtube.misc.contexthook.addOSNameHook
@@ -236,11 +238,6 @@ internal val translucentNavigationBarFeatureFlagsPatch = patch {
     }
 }
 
-/**
- * The glass settings of the navigation bar, which other patches can add to.
- */
-internal val navigationBarGlassPreferences = mutableSetOf<BasePreference>()
-
 val navigationBarPatch = patch(
     name = "Navigation bar",
     description = "Adds options to hide and change the bottom navigation bar (such as the Shorts button) "
@@ -307,8 +304,7 @@ val navigationBarPatch = patch(
             appearancePreferences += SwitchPreference("morphe_disable_auto_hide_navigation_bar", summary = true)
         }
 
-        navigationBarGlassPreferences.clear()
-        navigationBarGlassPreferences += setOf(
+        PreferenceScreen.GLASS_NAVIGATION_BAR.addPreferences(
             SwitchPreference("morphe_navigation_bar_glass", summary = true),
             seekBarPreference("morphe_navigation_bar_glass_opacity", titleKey = "morphe_glass_opacity_title"),
             SwitchPreference("morphe_navigation_bar_glass_round", summary = true),
@@ -341,12 +337,6 @@ val navigationBarPatch = patch(
                         titleKey = "morphe_appearance_title",
                         sorting = Sorting.UNSORTED,
                         preferences = appearancePreferences
-                    ),
-                    PreferenceCategory(
-                        key = "morphe_navigation_bar_glass_category",
-                        titleKey = "morphe_glass_category_title",
-                        sorting = Sorting.UNSORTED,
-                        preferences = navigationBarGlassPreferences
                     )
                 )
             )
@@ -1113,6 +1103,19 @@ val navigationBarPatch = patch(
                 )
             }
         }
+
+        // The create buttons of the Android Automotive layout, which is used to swap the buttons.
+        CommandRouterExecuteCommandFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static { p0, p1, p2 }, $EXTENSION_CLASS->onCommand(${EXTENSION_COMMAND_ROUTER_INTERFACE}Lcom/google/protobuf/MessageLite;Ljava/util/Map;)Z
+                move-result t0
+                if-eqz t0, :run_command
+                return-void
+                :run_command
+                nop
+            """
+        )
 
         hookToolBar("$EXTENSION_CLASS->hideChatButton")
         hookElement("$EXTENSION_CLASS->hideShortsChatButton")

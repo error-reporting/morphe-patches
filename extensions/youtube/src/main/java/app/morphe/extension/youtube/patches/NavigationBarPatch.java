@@ -85,6 +85,7 @@ import app.morphe.extension.shared.innertube.GuideResponseOuterClass.CreationMod
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.CreationModesSwitcherRenderer;
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.CreationModesSwitcherRendererHolder;
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.DownloadsEndpoint;
+import app.morphe.extension.shared.innertube.GuideResponseOuterClass.FormattedString;
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.NavigationEndpoint;
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.NavigationType;
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.PivotBarIconOnlyItemRendererBytes;
@@ -93,7 +94,9 @@ import app.morphe.extension.shared.innertube.GuideResponseOuterClass.PivotBarIte
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.PivotBarItemRendererBytes;
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.RendererAccessibilityData;
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.Runs;
+import app.morphe.extension.shared.innertube.GuideResponseOuterClass.ShortsCreationEntry;
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.SignInEndpoint;
+import app.morphe.extension.shared.innertube.GuideResponseOuterClass.TextRun;
 import app.morphe.extension.shared.innertube.GuideResponseOuterClass.Title;
 import app.morphe.extension.shared.innertube.IconOuterClass.Icon;
 import app.morphe.extension.shared.innertube.IconOuterClass.YTIconType;
@@ -107,8 +110,10 @@ import app.morphe.extension.shared.ui.ViewParents;
 import app.morphe.extension.shared.ui.ViewTree;
 import app.morphe.extension.shared.ui.WindowListeners;
 import app.morphe.extension.shared.ui.glass.GlassBackdrop;
+import app.morphe.extension.shared.ui.glass.GlassStyle;
+import app.morphe.extension.shared.ui.glass.liquid.LiquidGlass;
+import app.morphe.extension.shared.ui.glass.liquid.LiquidGlassNavBar;
 import app.morphe.extension.youtube.patches.components.ShortsFilter;
-import app.morphe.extension.youtube.patches.liquidglass.LiquidGlassNavBar;
 import app.morphe.extension.youtube.patches.liquidglass.LiquidGlassSettings;
 import app.morphe.extension.youtube.patches.spoof.SpoofOSNamePatch;
 import app.morphe.extension.youtube.settings.Settings;
@@ -137,6 +142,11 @@ public final class NavigationBarPatch {
     };
 
     private static final boolean SWAP_CREATE_WITH_NOTIFICATIONS_BUTTON = Settings.SWAP_CREATE_WITH_NOTIFICATIONS_BUTTON.get();
+
+    /**
+     * The package of the activity of the creation modes.
+     */
+    private static final String CREATION_MODES_PACKAGE = ".creationmodes.";
 
     public static final class HideCreateButtonAvailability implements Setting.Availability {
         @Override
@@ -210,7 +220,7 @@ public final class NavigationBarPatch {
     private static final NavigationBarStyle NAVIGATION_BAR_STYLE = !isPatchIncluded()
             ? NavigationBarStyle.DEFAULT
             : Settings.NAVIGATION_BAR_STYLE.get() == NavigationBarStyle.DEFAULT
-                    && Settings.NAVIGATION_BAR_GLASS.get() && !Settings.HIDE_NAVIGATION_BAR.get()
+                    && GlassStyle.isShown(Settings.NAVIGATION_BAR_GLASS) && !Settings.HIDE_NAVIGATION_BAR.get()
                     ? NavigationBarStyle.TRANSLUCENT
                     : Settings.NAVIGATION_BAR_STYLE.get();
 
@@ -223,7 +233,7 @@ public final class NavigationBarPatch {
      * where the window is drawn behind them, see {@link #isNavigationBarBehindSystemButtons(boolean)}.
      */
     private static final boolean PAGES_BEHIND_GLASS_NAVIGATION_BAR = isPatchIncluded()
-            && Settings.NAVIGATION_BAR_GLASS.get() && !Settings.HIDE_NAVIGATION_BAR.get()
+            && GlassStyle.isShown(Settings.NAVIGATION_BAR_GLASS) && !Settings.HIDE_NAVIGATION_BAR.get()
             && NAVIGATION_BAR_STYLE != NavigationBarStyle.OPAQUE;
 
     private static final boolean NARROW_NAVIGATION_BUTTONS = Settings.NARROW_NAVIGATION_BUTTONS.get();
@@ -1870,7 +1880,7 @@ public final class NavigationBarPatch {
      */
     @Nullable
     public static MotionEvent navigationBarTouched(View navigationBar, MotionEvent event) {
-        if (LiquidGlassSettings.isNavbarActive()) {
+        if (LiquidGlass.isActive()) {
             // The touches of the liquid glass search button and tab lens.
             MotionEvent filtered = LiquidGlassNavBar.onNavigationBarTouch(navigationBar, event);
             if (filtered != event) {
@@ -2681,6 +2691,67 @@ public final class NavigationBarPatch {
     }
 
     /**
+     * @param endpoint Opens the camera of Shorts or the video picker, which works only in the creation modes.
+     * @return The endpoint that opens the creation modes with the endpoint.
+     */
+    private static NavigationEndpoint openInCreationModes(NavigationEndpoint endpoint) {
+        final boolean isCamera = endpoint.getShortsCreationEndpoint().getEntry()
+                == ShortsCreationEntry.SHORTS_CREATION_ENTRY_CAMERA;
+        CreationMode mode = isCamera ? CreationMode.CREATION_MODE_SHORTS : CreationMode.CREATION_MODE_UPLOADS;
+        // The app ignores modes without a title, and crashes if there are none.
+        String title = ResourceUtils.getString(isCamera ? "shorts" : "video_asset_capitalized");
+        ButtonRenderer modeButton = ButtonRenderer.newBuilder()
+                .setText(FormattedString.newBuilder().addRuns(TextRun.newBuilder().setText(title)))
+                .setCommand(endpoint)
+                .build();
+        CreationModesSwitcherRenderer switcher = CreationModesSwitcherRenderer.newBuilder()
+                .addModeButtons(Buttons.newBuilder().setButtonRenderer(modeButton))
+                .addModes(mode)
+                .setDefaultMode(mode)
+                .build();
+        CreationModesCommand creationModesCommand = CreationModesCommand.newBuilder()
+                .setCreationModesControlsRenderer(CreationModesControlsRendererHolder.newBuilder()
+                        .setCreationModesControlsRenderer(CreationModesControlsRenderer.newBuilder()
+                                .setCreationModesSwitcherRenderer(CreationModesSwitcherRendererHolder.newBuilder()
+                                        .setCreationModesSwitcherRenderer(switcher))))
+                .build();
+
+        return endpoint.toBuilder()
+                .clearShortsCreationEndpoint()
+                .setCreationModesCommand(creationModesCommand)
+                .build();
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * The Android Automotive layout can also show the create buttons in a sheet that is not in the toolbar button.
+     * Its Short and video buttons run an endpoint that the app handles only in the creation modes, and that does
+     * nothing in the main activity, so the endpoint is opened in the creation modes instead.
+     *
+     * @return If the command was replaced and must not run.
+     */
+    public static boolean onCommand(CommandRouterPatch.CommandRouter router, @Nullable MessageLite command,
+                                    Map<String, Object> context) {
+        if (!SWAP_CREATE_WITH_NOTIFICATIONS_BUTTON || command == null) return false;
+
+        try {
+            NavigationEndpoint endpoint = NavigationEndpoint.parseFrom(command.toByteArray());
+            if (!endpoint.hasShortsCreationEndpoint() || endpoint.hasCreationModesCommand()) return false;
+
+            Activity activity = CommandRouterPatch.getActivity(router);
+            if (activity == null || activity.getClass().getName().contains(CREATION_MODES_PACKAGE)) return false;
+
+            Logger.printDebug(() -> "Create button opens in the creation modes");
+            router.patch_executeCommand(openInCreationModes(endpoint).toByteArray(), context);
+            return true;
+        } catch (Exception ex) {
+            Logger.printException(() -> "onCommand failure", ex);
+            return false;
+        }
+    }
+
+    /**
      * Injection point.
      * Called when a toolbar button is created, on any page, also on the pages whose toolbar comes
      * from their own response, such as the channel pages and the 'You' tab.
@@ -2718,27 +2789,7 @@ public final class NavigationBarPatch {
                             continue;
                         }
 
-                        // The only mode button of the creation modes opens the upload endpoint.
-                        ButtonRenderer modeButton = buttonRendererOfSheet.toBuilder()
-                                .clearNavigationEndpoint()
-                                .setCommand(uploadEndpoint)
-                                .build();
-                        CreationModesSwitcherRenderer switcher = CreationModesSwitcherRenderer.newBuilder()
-                                .addModeButtons(Buttons.newBuilder().setButtonRenderer(modeButton))
-                                .addModes(CreationMode.CREATION_MODE_UPLOADS)
-                                .setDefaultMode(CreationMode.CREATION_MODE_UPLOADS)
-                                .build();
-                        CreationModesCommand creationModesCommand = CreationModesCommand.newBuilder()
-                                .setCreationModesControlsRenderer(CreationModesControlsRendererHolder.newBuilder()
-                                        .setCreationModesControlsRenderer(CreationModesControlsRenderer.newBuilder()
-                                                .setCreationModesSwitcherRenderer(CreationModesSwitcherRendererHolder.newBuilder()
-                                                        .setCreationModesSwitcherRenderer(switcher))))
-                                .build();
-
-                        NavigationEndpoint creationModesEndpoint = uploadEndpoint.toBuilder()
-                                .clearShortsCreationEndpoint()
-                                .setCreationModesCommand(creationModesCommand)
-                                .build();
+                        NavigationEndpoint creationModesEndpoint = openInCreationModes(uploadEndpoint);
                         sheetBuilder.setButtons(i, button.toBuilder().setButtonRenderer(
                                 buttonRendererOfSheet.toBuilder().setNavigationEndpoint(creationModesEndpoint)));
                         replaced = true;

@@ -562,6 +562,19 @@
         <item>60</item>
     </string-array>
 
+    <string-array name="morphe_music_smart_downloads_sync_schedule_entries">
+        <item>@string/morphe_music_smart_downloads_sync_schedule_entry_daily</item>
+        <item>@string/morphe_music_smart_downloads_sync_schedule_entry_weekly</item>
+        <item>@string/morphe_music_smart_downloads_sync_schedule_entry_monthly</item>
+        <item>@string/morphe_music_smart_downloads_sync_schedule_entry_manual</item>
+    </string-array>
+    <string-array name="morphe_music_smart_downloads_sync_schedule_entry_values">
+        <item>DAILY</item>
+        <item>WEEKLY</item>
+        <item>MONTHLY</item>
+        <item>MANUAL</item>
+    </string-array>
+
     <string-array name="morphe_music_animated_artwork_priority_entries">
         <item>@string/morphe_music_animated_artwork_priority_entry_spotify_canvas</item>
         <item>@string/morphe_music_animated_artwork_priority_entry_apple_music</item>
@@ -620,5 +633,39 @@
         <item>PLAYED</item>
         <item>UNPLAYED</item>
         <item>PLAYED_AND_UNPLAYED</item>
+    </string-array>
+
+    <!-- misc.translation.translationProviderSettingsPatch -->
+    <string-array name="morphe_live_chat_translate_provider_entries">
+        <item>Google Translate</item>
+        <item>DeepL</item>
+    </string-array>
+    <string-array name="morphe_live_chat_translate_provider_entry_values">
+        <item>GOOGLE</item>
+        <item>DEEPL</item>
+    </string-array>
+
+    <!-- misc.audiovideoswitch.enableAudioVideoSwitchPatch -->
+    <string-array name="morphe_music_audio_video_search_entries">
+        <item>@string/morphe_settings_button_entry_off</item>
+        <item>@string/morphe_music_audio_video_search_entry_wifi</item>
+        <item>@string/morphe_music_audio_video_search_entry_always</item>
+    </string-array>
+    <string-array name="morphe_music_audio_video_search_entry_values">
+        <item>OFF</item>
+        <item>WIFI</item>
+        <item>ALWAYS</item>
+    </string-array>
+
+    <!-- interaction.spectrogram.spectrogramPatch -->
+    <string-array name="morphe_music_spectrogram_button_entries">
+        <item>@string/morphe_settings_button_entry_off</item>
+        <item>@string/morphe_music_spectrogram_button_entry_player_menu</item>
+        <item>@string/morphe_music_spectrogram_button_entry_top_bar</item>
+    </string-array>
+    <string-array name="morphe_music_spectrogram_button_entry_values">
+        <item>OFF</item>
+        <item>PLAYER_MENU</item>
+        <item>TOP_BAR</item>
     </string-array>
 </resources>
