@@ -2813,6 +2813,7 @@ If you notice these issues, turn this setting off"</string>
     <string name="morphe_spoof_app_version_target_entry_20_39">20.39.41 - Restore old save to playlist</string>
     <string name="morphe_spoof_app_version_target_entry_20_28">20.28.41 - Disable bold icons</string>
     <string name="morphe_spoof_app_version_target_entry_20_13">20.13.41 - Restore channel name below video player</string>
+    <string name="morphe_spoof_app_version_target_entry_20_05">20.05.46 - Restore old inotia00 rvx era ui</string>
 
     <!-- misc.spoof.dimensions.spoofDeviceDimensionsPatch -->
     <string name="morphe_spoof_device_dimensions_title">Spoof device dimensions</string>
